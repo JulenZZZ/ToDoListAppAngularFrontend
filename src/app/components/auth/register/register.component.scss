@@ -1,0 +1,31 @@
+:host {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: linear-gradient(to right, #e0f7fa, #e1f5fe);
+  }
+  
+  form {
+    width: 100%;
+    max-width: 400px;
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+    background-color: white;
+  
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  
+    mat-form-field {
+      width: 100%;
+    }
+  
+    button {
+      margin-top: 1rem;
+      font-weight: 600;
+      background-color:beige
+    }
+  }
+  

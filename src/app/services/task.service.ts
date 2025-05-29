@@ -1,6 +1,6 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { catchError, Observable, tap, throwError } from 'rxjs';
 import { Task } from '../models/task';
 @Injectable({
   providedIn: 'root'
@@ -13,7 +13,13 @@ export class TaskService {
 
   getTasksByUser(): Observable<Task[]>{
 
-    return this.http.get<Task[]>(this.apiUrl);
+    return this.http.get<Task[]>(`${this.apiUrl}/user`).pipe(
+      tap(tasks => console.log('Fetched tasks:', tasks)),
+      catchError(err =>{
+        console.log('Error fetching tasks: ',err)
+        return throwError(() => err)
+      })
+    );
 
   }
 
@@ -35,9 +41,9 @@ export class TaskService {
 
   }
 
-  editTask(id:number, task:Task): Observable<void>{
+  editTask(id:number, taskDto:any): Observable<void>{
 
-    return this.http.put<void>(`${this.apiUrl}/${id}`, task);
+    return this.http.put<void>(`${this.apiUrl}/${id}`, taskDto);
     
   }
 

@@ -20,6 +20,7 @@ import {MatRadioModule} from "@angular/material/radio"
 import {MatCheckboxModule} from "@angular/material/checkbox"
 import {MatDialogModule} from "@angular/material/dialog"
 import { RouterModule } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'navbar-component',
@@ -48,8 +49,16 @@ import { RouterModule } from '@angular/router';
   styleUrl: './navbar.component.scss'
 })
 export class NavbarComponent {
+
+  constructor(private authService: AuthService){}
+
   badgevisible = false;
   badgevisibility() {
     this.badgevisible = true;
+  }
+
+
+  logout():void{
+    this.authService.logout();
   }
 }

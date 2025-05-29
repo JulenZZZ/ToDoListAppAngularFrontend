@@ -1,0 +1,38 @@
+<div *ngFor="let task of tasks" class="task-card">
+  <h3>{{ task.title }}</h3>
+  <p>{{ task.description }}</p>
+  <p>Completed: {{ task.completed ? "Yes" : "No" }}</p>
+  <button mat-raised-button (click)="eraseTask(task.id)">Delete</button>
+  <button mat-button color="primary" (click)="openEditDialog(task.id)">
+    Edit
+  </button>
+</div>
+<div class="fixed-input">
+  <mat-form-field appearance="outline" class="new-task-input">
+    <mat-label>New Task Title</mat-label>
+    <input matInput [(ngModel)]="newTaskTitle" (keyup.enter)="createTask()" placeholder="Write task title...">
+    </mat-form-field>
+  <mat-form-field appearance="outline" class="new-task-input">
+    <mat-label>New Task Description</mat-label>
+    <input matInput [(ngModel)]="newTaskDescription" (keyup.enter)="createTask()" placeholder="Write task description...">
+  </mat-form-field>
+  <button mat-icon-button color="primary" (click)="createTask()" aria-label="Add Task">
+    <mat-icon>add</mat-icon>
+  </button>
+</div>
+
+<!-- 
+<mat-card appearance="outlined"  *ngFor="let task of tasks">
+  <mat-card-title>{{task.title}}</mat-card-title>
+  <mat-card-content>
+      <p>{{task.description}}</p>
+      <p>Completed {{task.completed ? 'Yes' : 'No'}}</p>
+      <button mat-fab (click)="eraseTask(task.id)">
+        <mat-icon>delete</mat-icon>
+      </button>
+      <button mat-fab>
+        <mat-icon>edit</mat-icon>
+      </button>
+    </mat-card-content>
+</mat-card>
+-->
