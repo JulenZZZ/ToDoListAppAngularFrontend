@@ -19,8 +19,11 @@ import {MatNativeDateModule} from "@angular/material/core"
 import {MatRadioModule} from "@angular/material/radio"
 import {MatCheckboxModule} from "@angular/material/checkbox"
 import {MatDialogModule} from "@angular/material/dialog"
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { BehaviorSubject } from 'rxjs/internal/BehaviorSubject';
+import { Observable } from 'rxjs/internal/Observable';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'navbar-component',
@@ -44,13 +47,18 @@ import { AuthService } from '../../services/auth.service';
     MatRadioModule,
     MatCheckboxModule,
     MatDialogModule,
-  RouterModule],
+  RouterModule,
+  CommonModule],
   templateUrl: './navbar.component.html',
   styleUrl: './navbar.component.scss'
 })
 export class NavbarComponent {
-
-  constructor(private authService: AuthService){}
+  isLoggedIn$: Observable<boolean>;
+  
+  constructor(private authService: AuthService, private router: Router, private auth: AuthService){
+    this.isLoggedIn$ = this.authService.isLoggedIn();
+  }
+  
 
   badgevisible = false;
   badgevisibility() {
@@ -60,5 +68,6 @@ export class NavbarComponent {
 
   logout():void{
     this.authService.logout();
+    this.router.navigate(['/login']);
   }
 }

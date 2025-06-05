@@ -9,11 +9,14 @@ export class AuthService {
   private apiUrl = "https://localhost:7089/api/auth"
   private tokenKey = 'authToken';
 
-   // Shows the user authentication status
-   private loggedIn = new BehaviorSubject<boolean>(this.hasToken());
-   public isLoggedIn$ = this.loggedIn.asObservable();
+  // Shows the user authentication status
+  private loggedIn = new BehaviorSubject<boolean>(this.hasToken());
 
   constructor(private http: HttpClient) { }
+
+  isLoggedIn(): Observable<boolean>{
+    return this.loggedIn.asObservable();
+  }
 
   register(data: { email:string; name:string; password: string; }): Observable<any>{
     return this.http.post(`${this.apiUrl}/register`, data);
