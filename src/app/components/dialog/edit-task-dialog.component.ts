@@ -1,14 +1,18 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, OnInit } from '@angular/core';
 import {  FormBuilder, FormGroup,ReactiveFormsModule,Validator, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogActions, MatDialogClose, MatDialogContent, MatDialogRef, MatDialogTitle } from '@angular/material/dialog';
 import { Task } from '../../models/task';
 import { MatError, MatFormField, MatInputModule, MatLabel } from '@angular/material/input';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { TaskService } from '../../services/task.service';
+import { MatIcon } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
 
 @Component({
   selector: 'app-edit-task-dialog',
-  imports: [  MatDialogActions,MatDialogContent, MatFormField,MatLabel,MatError,MatCheckbox ,ReactiveFormsModule,MatInputModule ],
+  imports: [  MatDialogActions,MatDialogContent, MatFormField,MatLabel,MatError,MatCheckbox ,ReactiveFormsModule,MatInputModule,
+    MatIcon,MatButtonModule
+   ],
   templateUrl: './edit-task-dialog.component.html',
   styleUrl: './edit-task-dialog.component.scss'
 })
@@ -16,7 +20,7 @@ export class EditTaskDialogComponent implements OnInit {
   editForm!:FormGroup;
   updatedTask!: Task;
 
-  constructor(private taskService: TaskService, private formBuilder: FormBuilder, 
+  constructor(private taskService: TaskService, private formBuilder: FormBuilder, private cd: ChangeDetectorRef,
     private dialogRef: MatDialogRef<EditTaskDialogComponent>,
     @Inject(MAT_DIALOG_DATA) public data: Task
   ){
@@ -40,6 +44,7 @@ export class EditTaskDialogComponent implements OnInit {
     this.taskService.getTaskById(this.updatedTask.id).subscribe(task => {
       this.updatedTask = task;
       this.editForm.patchValue(task);
+      this.cd.detectChanges();
     });
   }
   

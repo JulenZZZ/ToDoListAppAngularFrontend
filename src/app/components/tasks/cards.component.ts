@@ -1,6 +1,5 @@
 import { Component,ChangeDetectionStrategy, OnInit,ChangeDetectorRef  } from '@angular/core';
 import {MatCardModule} from '@angular/material/card';
-import {MatListModule} from '@angular/material/list';
 import {MatIconModule} from '@angular/material/icon';
 import { AuthService } from '../../services/auth.service';
 import { TaskService } from '../../services/task.service';
@@ -11,10 +10,23 @@ import { MatDialog } from '@angular/material/dialog';
 import { EditTaskDialogComponent } from '../dialog/edit-task-dialog.component';
 import { MatFormField, MatInputModule, MatLabel } from '@angular/material/input';
 import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
   selector: 'cards-component',
-  imports: [MatCardModule,MatListModule,MatIconModule,CommonModule,MatFormField,MatLabel,FormsModule,MatInputModule],
+  imports: [
+    MatCardModule,
+    MatIconModule,
+    MatButtonModule,
+    MatFormField,
+    MatInputModule,
+    MatDividerModule,
+    FormsModule,
+    CommonModule,
+    MatTooltipModule
+  ], 
   templateUrl: './cards.component.html',
   styleUrl: './cards.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush 
@@ -25,7 +37,9 @@ export class CardsComponent implements OnInit {
   newTaskDescription: string = '';
 
   tasks: Task[]= [];
-  
+  completedTasks: Task[] = [];
+  incompletedTasks: Task[] = [];
+
   constructor(private authService: AuthService, private taskService: TaskService, private router: Router, 
     private route: ActivatedRoute, private matDialog: MatDialog, private cd: ChangeDetectorRef){}
 
@@ -57,6 +71,7 @@ export class CardsComponent implements OnInit {
     this.taskService.getTasksByUser().subscribe({
       next: (tasks) => {
         this.tasks = tasks;
+        this.splitTasks();
         this.cd.detectChanges();
       },
       error: (err) => {
@@ -74,18 +89,25 @@ export class CardsComponent implements OnInit {
     dialogRef.afterClosed().subscribe(result => {
       console.log('result:', result);
       if (result === true) {
-        this.loadTasks();
         console.log('Task updated correctly.');
+        this.loadTasks();
       } else {
         console.warn('El resultado del diálogo no tiene un id válido o es null/undefined');
       }
     });
   }
 
+  splitTasks(): void{
+      this.incompletedTasks = this.tasks.filter(t => !t.completed );
+      this.completedTasks = this.tasks.filter(t => t.completed );
+  } 
+
   createTask(): void {
+
   if (!this.newTaskTitle.trim() ) {
     return;
   }
+
 
   const newTask: Task = {
     id: 0, // el backend debe asignar el ID
@@ -100,6 +122,7 @@ export class CardsComponent implements OnInit {
       this.tasks.unshift(createdTask); // añade al inicio
       this.newTaskTitle = ''; // limpia input
       this.newTaskDescription = '';
+      this.loadTasks();
     },
     error: (err) => {
       console.error('Error creando tarea:', err);

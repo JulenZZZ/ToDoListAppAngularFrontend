@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import {MatInputModule} from "@angular/material/input"
 import {MatSelectModule} from "@angular/material/select"
 import {MatAutocompleteModule} from "@angular/material/autocomplete"
@@ -52,13 +52,20 @@ import { CommonModule } from '@angular/common';
   templateUrl: './navbar.component.html',
   styleUrl: './navbar.component.scss'
 })
-export class NavbarComponent {
+export class NavbarComponent implements OnInit {
   isLoggedIn$: Observable<boolean>;
-  
+  isDarkMode: boolean = false;
+
   constructor(private authService: AuthService, private router: Router, private auth: AuthService){
     this.isLoggedIn$ = this.authService.isLoggedIn();
   }
   
+  ngOnInit(): void {
+    this.isDarkMode = localStorage.getItem('darkMode') === 'true';
+    if (this.isDarkMode) {
+      document.body.classList.add('dark-mode');
+    }
+  }
 
   badgevisible = false;
   badgevisibility() {
@@ -69,5 +76,14 @@ export class NavbarComponent {
   logout():void{
     this.authService.logout();
     this.router.navigate(['/login']);
+  }
+
+  toggleDarkMode(){
+    this.isDarkMode = !this.isDarkMode;
+
+    const body = document.body;
+    body.classList.toggle('dark-mode', this.isDarkMode);
+
+    localStorage.setItem('darkMode', this.isDarkMode.toString());
   }
 }

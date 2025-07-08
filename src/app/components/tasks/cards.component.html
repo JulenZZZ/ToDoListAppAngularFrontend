@@ -1,12 +1,98 @@
-<div *ngFor="let task of tasks" class="task-card">
-  <h3>{{ task.title }}</h3>
-  <p>{{ task.description }}</p>
-  <p>Completed: {{ task.completed ? "Yes" : "No" }}</p>
-  <button mat-raised-button (click)="eraseTask(task.id)">Delete</button>
-  <button mat-button color="primary" (click)="openEditDialog(task.id)">
-    Edit
+<div class="task-container">
+
+  <div class="task-column">
+    <h2><mat-icon>pending_actions</mat-icon> Pending Tasks</h2>
+
+    <ng-container *ngFor="let incom of incompletedTasks; let last = last">
+      <mat-card class="task-card">
+        <mat-card-title class="truncate-title" [matTooltip]="incom.title">{{ incom.title }}</mat-card-title>
+        <mat-card-content>
+          <p class="description">{{ incom.description }}</p>
+        </mat-card-content>
+        <mat-card-actions align="end">
+          <button mat-icon-button color="primary" (click)="openEditDialog(incom.id)">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button color="warn" (click)="eraseTask(incom.id)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </mat-card-actions>
+      </mat-card>
+      <mat-divider *ngIf="!last"></mat-divider>
+    </ng-container>
+  </div>
+
+
+  <div class="task-column completed">
+    <h2><mat-icon>check_circle</mat-icon> Completed Tasks</h2>
+
+    <ng-container *ngFor="let compl of completedTasks; let last = last">
+      <mat-card class="task-card completed-card">
+        <mat-card-title  class="truncate-title" [matTooltip]="compl.title">{{ compl.title }}</mat-card-title>
+        <mat-card-content>
+          <p class="description">{{ compl.description }}</p>
+        </mat-card-content>
+        <mat-card-actions align="end">
+          <button mat-icon-button color="primary" (click)="openEditDialog(compl.id)">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button color="warn" (click)="eraseTask(compl.id)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </mat-card-actions>
+      </mat-card>
+      <mat-divider *ngIf="!last"></mat-divider>
+    </ng-container>
+  </div>
+</div>
+
+
+<div class="fixed-input">
+  <mat-form-field appearance="outline" class="new-task-input">
+    <mat-label>New Task Title</mat-label>
+    <input matInput [(ngModel)]="newTaskTitle" (keyup.enter)="createTask()" placeholder="Write task title..." />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="new-task-input">
+    <mat-label>New Task Description</mat-label>
+    <input matInput [(ngModel)]="newTaskDescription" (keyup.enter)="createTask()" placeholder="Write task description..." />
+  </mat-form-field>
+
+  <button mat-icon-button color="primary" (click)="createTask()" aria-label="Add Task">
+    <mat-icon>add_task</mat-icon>
   </button>
 </div>
+
+<!--
+<div class="task-container">
+
+  <div class="task-column">
+    <h2>Pending tasks</h2>
+    <div *ngFor="let incom of incompletedTasks" class="task-card">
+      <h3>{{ incom.title }}</h3>
+      <p>{{ incom.description }}</p>
+      <p>Completed: {{ incom.completed ? "Yes" : "No" }}</p>
+      <button mat-raised-button  (click)="openEditDialog(incom.id)">Edit</button>
+      <button mat-button (click)="eraseTask(incom.id)">
+        Delete
+      </button>
+    </div>
+  </div>
+  <div class="task-column completed">
+      <h2>Completed tasks</h2>
+      <div *ngFor="let compl of completedTasks" class="task-card">
+        <h3>{{ compl.title }}</h3>
+        <p>{{ compl.description }}</p>
+        <p>Completed: {{ compl.completed ? "Yes" : "No" }}</p>
+        <button mat-raised-button  (click)="openEditDialog(compl.id)">Edit</button>
+        <button mat-button (click)="eraseTask(compl.id)">
+          Delete
+        </button>
+    </div>
+  </div>
+
+</div>
+
 <div class="fixed-input">
   <mat-form-field appearance="outline" class="new-task-input">
     <mat-label>New Task Title</mat-label>
@@ -20,19 +106,4 @@
     <mat-icon>add</mat-icon>
   </button>
 </div>
-
-<!-- 
-<mat-card appearance="outlined"  *ngFor="let task of tasks">
-  <mat-card-title>{{task.title}}</mat-card-title>
-  <mat-card-content>
-      <p>{{task.description}}</p>
-      <p>Completed {{task.completed ? 'Yes' : 'No'}}</p>
-      <button mat-fab (click)="eraseTask(task.id)">
-        <mat-icon>delete</mat-icon>
-      </button>
-      <button mat-fab>
-        <mat-icon>edit</mat-icon>
-      </button>
-    </mat-card-content>
-</mat-card>
 -->

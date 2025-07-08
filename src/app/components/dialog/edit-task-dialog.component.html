@@ -1,22 +1,54 @@
-<h2 mat-dialog-title>Update file</h2>
+<!--
+<h2 mat-dialog-title>Update task</h2>
 <mat-dialog-content>
     <form [formGroup]="editForm" (ngSubmit)="onSubmit()">
       
     <mat-form-field appearance="fill" class="w-full">
-      <mat-label>Título</mat-label>
+      <mat-label>Title</mat-label>
       <input matInput formControlName="title" />
     </mat-form-field>
 
     <mat-form-field appearance="fill" class="w-full">
-      <mat-label>Descripción</mat-label>
+      <mat-label>Description</mat-label>
       <textarea matInput formControlName="description"></textarea>
     </mat-form-field>
 
-    <mat-checkbox formControlName="completed">Completada</mat-checkbox>
+    <mat-checkbox formControlName="completed">Completed</mat-checkbox>
 
   </form>
 </mat-dialog-content>
 <mat-dialog-actions align="end">
-  <button mat-button mat-dialog-close (click)="onCancel()">Cancel</button>
-  <button mat-button mat-dialog-close color="primary" (click)="onSubmit()">Save</button>
+  <button mat-button mat-dialog-close class="warning" (click)="onSubmit()">Save</button>
+  <button mat-button mat-dialog-close class="red" (click)="onCancel()">Cancel</button>
+</mat-dialog-actions>
+-->
+<h2 mat-dialog-title class="dialog-title">
+  ✏️ Edit Task
+</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="editForm" (ngSubmit)="onSubmit()" class="edit-form">
+    
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Title</mat-label>
+      <input matInput formControlName="title" required />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Description</mat-label>
+      <textarea matInput rows="4" formControlName="description"></textarea>
+    </mat-form-field>
+
+    <mat-checkbox formControlName="completed">
+      <span class="ml-1">Completed</span>
+    </mat-checkbox>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end" class="dialog-actions">
+  <button mat-stroked-button (click)="onCancel()">Cancel</button>
+  <button mat-flat-button  (click)="onSubmit()" [disabled]="editForm.invalid">
+    <mat-icon>save</mat-icon>
+    Save
+  </button>
 </mat-dialog-actions>
