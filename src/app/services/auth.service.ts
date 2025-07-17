@@ -1,12 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, tap, BehaviorSubject } from 'rxjs';
+import { environment } from '../../enviroments/enviroments.prod';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
-  private apiUrl = "https://localhost:7089/api/auth"
+  private apiUrl = environment.apiUrl;
   private tokenKey = 'authToken';
 
   // Shows the user authentication status

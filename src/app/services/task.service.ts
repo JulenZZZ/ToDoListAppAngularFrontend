@@ -2,12 +2,14 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { catchError, Observable, tap, throwError } from 'rxjs';
 import { Task } from '../models/task';
+import { environment } from '../../enviroments/enviroments.prod';
+
 @Injectable({
   providedIn: 'root'
 })
 export class TaskService {
 
-  private apiUrl = "https://localhost:7089/api/tasks"
+  private apiUrl = environment.apiUrl;
 
   constructor(private http: HttpClient) { }
 
