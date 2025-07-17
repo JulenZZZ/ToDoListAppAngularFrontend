@@ -15,7 +15,7 @@ export class TaskService {
 
   getTasksByUser(): Observable<Task[]>{
 
-    return this.http.get<Task[]>(`${this.apiUrl}/user`).pipe(
+    return this.http.get<Task[]>(`${this.apiUrl}/api/tasks/user`).pipe(
       tap(tasks => console.log('Fetched tasks:', tasks)),
       catchError(err =>{
         console.log('Error fetching tasks: ',err)
@@ -27,7 +27,7 @@ export class TaskService {
 
   getTaskById(id:number): Observable<Task>{
 
-    return this.http.get<Task>(`${this.apiUrl}/${id}`)
+    return this.http.get<Task>(`${this.apiUrl}/api/tasks/${id}`)
 
   }
 
