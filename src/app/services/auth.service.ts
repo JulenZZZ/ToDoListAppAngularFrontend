@@ -20,11 +20,11 @@ export class AuthService {
   }
 
   register(data: { email:string; name:string; password: string; }): Observable<any>{
-    return this.http.post(`${this.apiUrl}/register`, data);
+    return this.http.post(`${this.apiUrl}/api/auth/register`, data);
   }
 
   login(data: { email:string; password: string; }): Observable<any>{
-    return this.http.post< {token: string} >(`${this.apiUrl}/login`, data).pipe(
+    return this.http.post< {token: string} >(`${this.apiUrl}/api/auth/login`, data).pipe(
       tap(response => {
         localStorage.setItem(this.tokenKey, response.token);
         this.loggedIn.next(true);
