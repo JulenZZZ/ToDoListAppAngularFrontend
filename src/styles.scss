@@ -1,9 +1,7 @@
-/* You can add global styles to this file, and also import other style files */
-
-
-// Customize the entire app. Change :root to your selector if you want to scope the styles.
-
+/*
 @use '@angular/material' as mat;
+
+@include mat.core();
 
 :root {
     @include mat.toolbar-overrides((
@@ -29,8 +27,8 @@ body {
   body, app-root {
     margin: 0;
     padding-top: 54px; 
-    background: linear-gradient(120deg, #e0c3fc, #8ec5fc); /* Fondo vistoso */
-    background-attachment: fixed; /* Permite el efecto paralaje al hacer scroll */
+    background: linear-gradient(120deg, #e0c3fc, #8ec5fc); 
+    background-attachment: fixed; 
     background-size: cover;
     min-height: 100vh;
   }
@@ -61,4 +59,81 @@ body.dark-mode .mat-menu-panel {
   
 button.warning {
   background-color: primary;
+}
+*/
+
+/* styles.scss */
+
+/* Importa Angular Material Theming API */
+@use '@angular/material' as mat;
+
+// Paletas de colores personalizadas
+$primary: mat.define-palette(mat.$indigo-palette);
+$accent: mat.define-palette(mat.$blue-palette);
+$warn: mat.define-palette(mat.$red-palette);
+
+// Tema claro por defecto
+$light-theme: mat.define-light-theme((
+  color: (
+    primary: $primary,
+    accent: $accent,
+    warn: $warn,
+  )
+));
+
+// Tema oscuro
+$dark-theme: mat.define-dark-theme((
+  color: (
+    primary: $primary,
+    accent: $accent,
+    warn: $warn,
+  )
+));
+
+// Aplicar el tema claro por defecto
+@include mat.all-component-themes($light-theme);
+
+// Aplicar el tema oscuro dentro de la clase `dark-mode`
+body.dark-mode {
+  @include mat.all-component-colors($dark-theme);
+  background-color: #121212;
+  color: #ffffff;
+
+  mat-toolbar {
+    background-color: #1e1e1e !important;
+  }
+
+  .mat-card {
+    background-color: #2c2c2c !important;
+    color: #fff;
+  }
+
+  .mat-menu-panel {
+    background-color: #333 !important;
+    color: #fff;
+  }
+}
+/* 7. Estilos generales */
+body {
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  margin: 0;
+}
+
+body, app-root {
+  margin: 0;
+  padding-top: 54px;
+  background: linear-gradient(120deg, #e0c3fc, #8ec5fc);
+  background-attachment: fixed;
+  background-size: cover;
+  min-height: 100vh;
+}
+
+html {
+  height: 100%;
+}
+
+/* 8. Estilo personalizado para botón (corrige 'primary') */
+button.warning {
+  background-color: mat.get-color-from-palette($warn);
+  color: white;
 }
