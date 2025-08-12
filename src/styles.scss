@@ -1,14 +1,12 @@
-// Importa Angular Material
 @use '@angular/material' as mat;
-@use '@angular/material/theming' as m;
 
-// 1. Define paletas
-$primary: m.define-palette(m.$indigo-palette);
-$accent: m.define-palette(m.$pink-palette);
-$warn: m.define-palette(m.$red-palette);
+// 1. Paletas de colores
+$primary: mat.define-palette(mat.$indigo-palette);
+$accent: mat.define-palette(mat.$pink-palette);
+$warn: mat.define-palette(mat.$red-palette);
 
-// 2. Define temas
-$light-theme: m.define-light-theme((
+// 2. Temas
+$light-theme: mat.define-light-theme((
   color: (
     primary: $primary,
     accent: $accent,
@@ -16,7 +14,7 @@ $light-theme: m.define-light-theme((
   )
 ));
 
-$dark-theme: m.define-dark-theme((
+$dark-theme: mat.define-dark-theme((
   color: (
     primary: $primary,
     accent: $accent,
@@ -24,71 +22,50 @@ $dark-theme: m.define-dark-theme((
   )
 ));
 
-// 3. Aplica tema por defecto
+// 3. Tema por defecto (claro)
 @include mat.all-component-themes($light-theme);
 
-// 4. Aplica el tema oscuro cuando <body class="dark-mode">
+// 4. Tema oscuro al añadir .dark-mode al <body>
 body.dark-mode {
   @include mat.all-component-colors($dark-theme);
-
+  
   background-color: #121212;
   color: #ffffff;
 
   mat-toolbar {
     background-color: #1e1e1e !important;
+    color: #fff;
   }
 
-  .mat-card {
+  .mat-mdc-card {
     background-color: #2c2c2c !important;
     color: #fff;
   }
 
-  .mat-menu-panel {
+  .mat-mdc-menu-panel {
     background-color: #333 !important;
     color: #fff;
   }
 }
 
-/* ============================
-   📱 Estilos para móvil
-============================ */
-@media (max-width: 600px) {
+// 5. Responsividad para móvil
+@media (max-width: 768px) {
   mat-toolbar {
     font-size: 14px;
     padding: 0 8px;
   }
 
-  .mat-card {
+  .mat-mdc-card {
     margin: 8px;
-    padding: 12px;
+    padding: 8px;
   }
 
-  .mat-form-field {
-    width: 100%;
+  .mat-mdc-button, .mat-mdc-raised-button, .mat-mdc-outlined-button {
+    font-size: 13px;
+    padding: 0 12px;
   }
 
-  button.mat-button,
-  button.mat-raised-button,
-  button.mat-flat-button {
-    font-size: 14px;
-    padding: 8px 12px;
-  }
-
-  .mat-menu-panel {
-    min-width: 150px;
-  }
-}
-
-/* ============================
-   💻 Estilos para escritorio
-============================ */
-@media (min-width: 601px) {
-  .mat-card {
-    margin: 16px;
-    padding: 16px;
-  }
-
-  .mat-form-field {
-    width: 400px;
+  .mat-mdc-menu-panel {
+    min-width: 150px !important;
   }
 }
