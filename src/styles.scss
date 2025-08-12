@@ -1,18 +1,17 @@
 // Importar Angular Material v19
 @use '@angular/material' as mat;
-@use '@angular/material/theming' as m;
 
 // ==========================
 // 1. Paletas de colores
 // ==========================
-$primary: m.define-palette(m.$indigo-palette);
-$accent: m.define-palette(m.$pink-palette);
-$warn: m.define-palette(m.$red-palette);
+$primary: mat.define-palette(m.$indigo-palette);
+$accent: mat.define-palette(m.$pink-palette);
+$warn: mat.define-palette(m.$red-palette);
 
 // ==========================
 // 2. Temas claro y oscuro
 // ==========================
-$light-theme: m.define-light-theme((
+$light-theme: mat.define-light-theme((
   color: (
     primary: $primary,
     accent: $accent,
@@ -20,7 +19,7 @@ $light-theme: m.define-light-theme((
   )
 ));
 
-$dark-theme: m.define-dark-theme((
+$dark-theme: mat.define-dark-theme((
   color: (
     primary: $primary,
     accent: $accent,
