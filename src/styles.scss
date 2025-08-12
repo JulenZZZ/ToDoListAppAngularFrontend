@@ -4,9 +4,9 @@
 // ==========================
 // 1. Paletas de colores
 // ==========================
-$primary: mat.define-palette(m.$indigo-palette);
-$accent: mat.define-palette(m.$pink-palette);
-$warn: mat.define-palette(m.$red-palette);
+$primary: mat.define-palette(mat.$indigo-palette);
+$accent: mat.define-palette(mat.$pink-palette);
+$warn: mat.define-palette(mat.$red-palette);
 
 // ==========================
 // 2. Temas claro y oscuro
