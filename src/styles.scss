@@ -1,13 +1,12 @@
 @use '@angular/material' as mat;
-@use '@angular/material/theming' as theming;
 
 // 1. Define paletas
-$primary: theming.define-palette(theming.$indigo-palette);
-$accent: theming.define-palette(theming.$pink-palette);
-$warn: theming.define-palette(theming.$red-palette);
+$primary: mat.define-palette(mat.$indigo-palette);
+$accent: mat.define-palette(mat.$pink-palette);
+$warn: mat.define-palette(mat.$red-palette);
 
 // 2. Define temas
-$light-theme: theming.define-light-theme((
+$light-theme: mat.define-light-theme((
   color: (
     primary: $primary,
     accent: $accent,
@@ -15,7 +14,7 @@ $light-theme: theming.define-light-theme((
   )
 ));
 
-$dark-theme: theming.define-dark-theme((
+$dark-theme: mat.define-dark-theme((
   color: (
     primary: $primary,
     accent: $accent,
