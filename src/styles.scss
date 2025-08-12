@@ -1,64 +1,57 @@
-/* You can add global styles to this file, and also import other style files */
-
-
-// Customize the entire app. Change :root to your selector if you want to scope the styles.
-
+// Importar Angular Material v19
 @use '@angular/material' as mat;
 
-:root {
-    @include mat.toolbar-overrides((
-      container-background-color:var(--mat-sys-primary-container),
-      container-text-color:var(--mat-sys-primary),
-    ));
-  }
-body {
-    font-family: Roboto, "Helvetica Neue", sans-serif;
-    margin: 0;
-  
-    @include mat.theme((
-      color: (
-        theme-type: light,
-        primary: mat.$azure-palette,
-        tertiary: mat.$blue-palette,
-      ),
-      typography: Roboto,
-      density: 0,
-    ));
-  }
-  
-  body, app-root {
-    margin: 0;
-    padding-top: 54px; 
-    background: linear-gradient(120deg, #e0c3fc, #8ec5fc); /* Fondo vistoso */
-    background-attachment: fixed; /* Permite el efecto paralaje al hacer scroll */
-    background-size: cover;
-    min-height: 100vh;
-  }
-  
-  html {    
-    height: 100%;
-  }
- 
+// ==========================
+// 1. Paletas de colores
+// ==========================
+$primary: mat.define-palette(m.$indigo-palette);
+$accent: mat.define-palette(m.$pink-palette);
+$warn: mat.define-palette(m.$red-palette);
 
-  body.dark-mode {
-  background-color: #121212 !important;;
+// ==========================
+// 2. Temas claro y oscuro
+// ==========================
+$light-theme: mat.define-light-theme((
+  color: (
+    primary: $primary,
+    accent: $accent,
+    warn: $warn,
+  )
+));
+
+$dark-theme: mat.define-dark-theme((
+  color: (
+    primary: $primary,
+    accent: $accent,
+    warn: $warn,
+  )
+));
+
+// ==========================
+// 3. Aplicar tema claro por defecto
+// ==========================
+@include mat.all-component-themes($light-theme);
+
+// ==========================
+// 4. Tema oscuro activado con <body class="dark-mode">
+// ==========================
+body.dark-mode {
+  @include mat.all-component-colors($dark-theme);
+
+  background-color: #121212;
   color: #ffffff;
-}
 
-body.dark-mode mat-toolbar {
-  background-color: #1e1e1e !important;
-}
+  mat-toolbar {
+    background-color: #1e1e1e !important;
+  }
 
-body.dark-mode .mat-card {
-  background-color: #2c2c2c !important;
-  color: #fff;
-}
+  .mat-card {
+    background-color: #2c2c2c !important;
+    color: #fff;
+  }
 
-body.dark-mode .mat-menu-panel {
-  background-color: #333 !important;
-  color: #fff;
-}
-  
-button.warning {
-  background-color: primary;
+  .mat-menu-panel {
+    background-color: #333 !important;
+    color: #fff;
+  }
 }
