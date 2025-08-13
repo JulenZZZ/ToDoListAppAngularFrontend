@@ -1,12 +1,14 @@
-@use '~@angular/material' as mat;
+/* Importa Angular Material y el sistema de theming */
+@use '@angular/material' as mat;
+@use '@angular/material/core/theming' as m;
 
-// 1. Paletas de colores
-$primary: mat.define-palette(mat.$indigo-palette);
-$accent: mat.define-palette(mat.$pink-palette);
-$warn: mat.define-palette(mat.$red-palette);
+/* 1. Definir paletas */
+$primary: m.define-palette(m.$indigo-palette);
+$accent: m.define-palette(m.$pink-palette);
+$warn: m.define-palette(m.$red-palette);
 
-// 2. Temas
-$light-theme: mat.define-light-theme((
+/* 2. Tema claro */
+$light-theme: m.define-light-theme((
   color: (
     primary: $primary,
     accent: $accent,
@@ -14,7 +16,8 @@ $light-theme: mat.define-light-theme((
   )
 ));
 
-$dark-theme: mat.define-dark-theme((
+/* 3. Tema oscuro */
+$dark-theme: m.define-dark-theme((
   color: (
     primary: $primary,
     accent: $accent,
@@ -22,31 +25,31 @@ $dark-theme: mat.define-dark-theme((
   )
 ));
 
-// 3. Tema por defecto (claro)
+/* 4. Aplica el tema claro por defecto */
 @include mat.all-component-themes($light-theme);
 
-// 4. Tema oscuro al añadir .dark-mode al <body>
+/* 5. Aplica tema oscuro si <body class="dark-mode"> */
 body.dark-mode {
   @include mat.all-component-colors($dark-theme);
-  
+
   background-color: #121212;
   color: #ffffff;
 
   mat-toolbar {
     background-color: #1e1e1e !important;
-    color: #fff;
   }
 
-  .mat-mdc-card {
+  .mat-card {
     background-color: #2c2c2c !important;
     color: #fff;
   }
 
-  .mat-mdc-menu-panel {
+  .mat-menu-panel {
     background-color: #333 !important;
     color: #fff;
   }
 }
+
 
 // 5. Responsividad para móvil
 @media (max-width: 768px) {
