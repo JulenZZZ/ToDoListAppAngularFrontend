@@ -1,14 +1,13 @@
-/* Importa Angular Material y el sistema de theming */
+/* Importa la API de theming de Angular Material 19 */
 @use '@angular/material' as mat;
-@use '@angular/material/core/theming' as m;
 
 /* 1. Definir paletas */
-$primary: m.define-palette(m.$indigo-palette);
-$accent: m.define-palette(m.$pink-palette);
-$warn: m.define-palette(m.$red-palette);
+$primary: mat.define-palette(mat.$indigo-palette);
+$accent: mat.define-palette(mat.$pink-palette);
+$warn: mat.define-palette(mat.$red-palette);
 
 /* 2. Tema claro */
-$light-theme: m.define-light-theme((
+$light-theme: mat.define-light-theme((
   color: (
     primary: $primary,
     accent: $accent,
@@ -17,7 +16,7 @@ $light-theme: m.define-light-theme((
 ));
 
 /* 3. Tema oscuro */
-$dark-theme: m.define-dark-theme((
+$dark-theme: mat.define-dark-theme((
   color: (
     primary: $primary,
     accent: $accent,
@@ -28,47 +27,7 @@ $dark-theme: m.define-dark-theme((
 /* 4. Aplica el tema claro por defecto */
 @include mat.all-component-themes($light-theme);
 
-/* 5. Aplica tema oscuro si <body class="dark-mode"> */
+/* 5. Tema oscuro para <body class="dark-mode"> */
 body.dark-mode {
   @include mat.all-component-colors($dark-theme);
-
-  background-color: #121212;
-  color: #ffffff;
-
-  mat-toolbar {
-    background-color: #1e1e1e !important;
-  }
-
-  .mat-card {
-    background-color: #2c2c2c !important;
-    color: #fff;
-  }
-
-  .mat-menu-panel {
-    background-color: #333 !important;
-    color: #fff;
-  }
-}
-
-
-// 5. Responsividad para móvil
-@media (max-width: 768px) {
-  mat-toolbar {
-    font-size: 14px;
-    padding: 0 8px;
-  }
-
-  .mat-mdc-card {
-    margin: 8px;
-    padding: 8px;
-  }
-
-  .mat-mdc-button, .mat-mdc-raised-button, .mat-mdc-outlined-button {
-    font-size: 13px;
-    padding: 0 12px;
-  }
-
-  .mat-mdc-menu-panel {
-    min-width: 150px !important;
-  }
 }
