@@ -1,33 +1,95 @@
-@use '@angular/material' as mat;
-@use '@angular/material/theming' as m;
+/* --- Global reset & layout --- */
+html, body {
+  height: 100%;
+}
 
-/* 1. Definir paletas */
-$primary: m.define-palette(m.$indigo-palette);
-$accent: m.define-palette(m.$pink-palette);
-$warn: m.define-palette(m.$red-palette);
+body {
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
 
-/* 2. Tema claro */
-$light-theme: m.define-light-theme((
-  color: (
-    primary: $primary,
-    accent: $accent,
-    warn: $warn,
-  )
-));
+  /* Variables CSS para claro/oscuro */
+  --app-bg: linear-gradient(120deg, #e0c3fc, #8ec5fc);
+  --text-color: #202124;
+  --card-bg: #ffffff;
 
-/* 3. Tema oscuro */
-$dark-theme: m.define-dark-theme((
-  color: (
-    primary: $primary,
-    accent: $accent,
-    warn: $warn,
-  )
-));
+  color: var(--text-color);
+  background: var(--app-bg);
+  background-attachment: fixed;
+  background-size: cover;
+}
 
-/* 4. Aplica el tema claro por defecto */
-@include m.all-component-themes($light-theme);
+/* Asegura espacio para el toolbar fijo */
+body, app-root {
+  min-height: 100vh;
+  padding-top: 64px;
+}
+@media (max-width: 599px) {
+  body, app-root {
+    padding-top: 56px;
+  }
+}
 
-/* 5. Tema oscuro para <body class="dark-mode"> */
+/* --- Angular Material ajustes básicos (sin theming SCSS) --- */
+mat-toolbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+}
+
+mat-card {
+  background-color: var(--card-bg);
+}
+
+/* --- Modo oscuro por clase en <body> --- */
 body.dark-mode {
-  @include m.all-component-colors($dark-theme);
+  --app-bg: #121212;      /* Fondo liso en oscuro (mejor rendimiento) */
+  --text-color: #ededed;
+  --card-bg: #1e1e1e;
+
+  background: var(--app-bg);
+  color: var(--text-color);
+}
+
+body.dark-mode mat-toolbar {
+  background-color: #1f1f1f !important;
+  color: #fff;
+}
+
+body.dark-mode mat-card {
+  background-color: var(--card-bg) !important;
+  color: #fff;
+}
+
+body.dark-mode .mat-mdc-menu-panel {
+  background-color: #2a2a2a !important;
+  color: #fff;
+}
+
+/* Errores/hints de formularios más visibles en oscuro */
+body.dark-mode .mat-mdc-form-field-subscript-wrapper,
+body.dark-mode .mat-mdc-form-field-hint,
+body.dark-mode .mat-mdc-form-field-error {
+  color: #ffb4ab;
+}
+
+/* --- Registro: evita que los errores tapen el botón --- */
+.register-form .mat-mdc-form-field {
+  margin-bottom: 8px;
+}
+
+/* Asegura altura para errores/hints bajo cada campo */
+.register-form .mat-mdc-form-field-subscript-wrapper {
+  min-height: 20px;
+}
+
+/* Separa acciones del bloque de errores */
+.register-form .actions {
+  margin-top: 16px;
+}
+
+/* Botón accesible y cómodo en móvil */
+.register-form .actions button {
+  padding: 0.6rem 2rem;
+  font-weight: 600;
+  border-radius: 8px;
 }

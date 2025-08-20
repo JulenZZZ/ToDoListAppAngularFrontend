@@ -1,3 +1,4 @@
+<!--
 <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
 
     <mat-form-field appearance="outline" class="full-width">
@@ -28,3 +29,37 @@
       Login
     </button>
   </form>
+-->
+  <div class="auth-container">
+  <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form">
+    <h2 class="title">Login</h2>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Email</mat-label>
+      <input matInput formControlName="email" required />
+      <mat-error *ngIf="loginForm.get('email')?.hasError('required')">
+        Introduce an email.
+      </mat-error>
+      <mat-error *ngIf="loginForm.get('email')?.hasError('email')">
+        Incorrect email format.
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Password</mat-label>
+      <input matInput type="password" formControlName="password" required />
+      <mat-error *ngIf="loginForm.get('password')?.hasError('required')">
+        Introduce a password.
+      </mat-error>
+      <mat-error *ngIf="loginForm.get('password')?.hasError('minlength')">
+        Must be at least 6 characters long.
+      </mat-error>
+    </mat-form-field>
+
+    <div class="actions">
+      <button mat-flat-button color="primary" type="submit" [disabled]="loginForm.invalid">
+        Login
+      </button>
+    </div>
+  </form>
+</div>
