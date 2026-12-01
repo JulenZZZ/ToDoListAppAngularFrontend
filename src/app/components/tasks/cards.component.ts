@@ -44,7 +44,6 @@ export class CardsComponent implements OnInit {
     private route: ActivatedRoute, private matDialog: MatDialog, private cd: ChangeDetectorRef){}
 
   ngOnInit(): void{
-    console.log(this.authService.isAuthenticated());
     this.loadTasks();
   }
 
@@ -59,8 +58,7 @@ export class CardsComponent implements OnInit {
 
   eraseTask(id: number){
     return this.taskService.deleteTask(id).subscribe({
-      next: (data) =>{ 
-        console.log('Task deleted.',data);
+      next: () =>{ 
         this.loadTasks();
       },
       error: (err) => console.error('Error deleting task: ',err)
@@ -87,7 +85,6 @@ export class CardsComponent implements OnInit {
     });
 
     dialogRef.afterClosed().subscribe(result => {
-      console.log('result:', result);
       if (result === true) {
         console.log('Task updated correctly.');
         this.loadTasks();

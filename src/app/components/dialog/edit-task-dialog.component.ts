@@ -67,7 +67,6 @@ export class EditTaskDialogComponent implements OnInit {
         completed: updatedTask.completed ?? false,
         userId: updatedTask.userId ?? ''  // si es necesario
       };
-      console.log('Task enviada al backend:', JSON.stringify(cleanedTask));
 
       this.taskService.editTask(cleanedTask.id, cleanedTask).subscribe({
         next: () => this.dialogRef.close(true),

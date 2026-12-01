@@ -4,6 +4,7 @@ import { inject } from '@angular/core';
 import { AuthService } from '../services/auth.service';
 import { catchError, throwError } from 'rxjs';
 import { Router } from '@angular/router';
+import { environment } from '../../enviroments/enviroments.prod';
 
 export const authInterceptorFn: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
@@ -11,7 +12,8 @@ export const authInterceptorFn: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
 
 
-  if (token) {
+  // Only send the token to our own API, never to other hosts
+  if (token && req.url.startsWith(`${environment.apiUrl}/`)) {
     req = req.clone({
       setHeaders: {
         Authorization: `Bearer ${token}`

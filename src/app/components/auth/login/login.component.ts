@@ -32,7 +32,6 @@ export class LoginComponent implements OnInit{
         if(this.loginForm.valid){
             this.authService.login(loginData).subscribe({
                 next: () => {
-                console.log(this.authService.getToken())
                 alert('Account registered. You can login.')
                 this.router.navigate(['/task']);
                 },
