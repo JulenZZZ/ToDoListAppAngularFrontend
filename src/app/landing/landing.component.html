@@ -3,23 +3,25 @@
   <p>
     Organize your life effortlessly. Our free task manager helps you stay productive, focused and in control—anytime, anywhere.
   </p>
-  <div class="btn1"><button mat-raised-button  routerLink="/register" target="_blank">Get Started</button></div>
+  <div class="btn1"><a mat-raised-button routerLink="/register">Get Started</a></div>
 </div>
 
 <div class="features">
-  <div class="feature-card" *ngFor="let feature of features" @fadeIn>
-    <mat-icon>{{ feature.icon }}</mat-icon>
-    <h3>{{ feature.title }}</h3>
-    <p>{{ feature.description }}</p>
-  </div>
+  @for (feature of features; track feature.title) {
+    <div class="feature-card" @fadeIn>
+      <mat-icon aria-hidden="true">{{ feature.icon }}</mat-icon>
+      <h3>{{ feature.title }}</h3>
+      <p>{{ feature.description }}</p>
+    </div>
+  }
 </div>
 
 <div class="cta" @fadeIn>
   <h2>Ready to get organized?</h2>
   <p>Sign up now and start managing your tasks better, for free.</p>
-  <button mat-flat-button  routerLink="/register">Get Started</button>
+  <a mat-flat-button routerLink="/register">Get Started</a>
 </div>
 
 <footer>
-  &copy; 2025 ToDoListApp v1.0 by <a href="https://jzulaika.com"  target="_blank">Julen Zulaika</a>.
+  &copy; 2025 ToDoListApp v1.0 by <a href="https://jzulaika.com" target="_blank" rel="noopener noreferrer">Julen Zulaika</a>.
 </footer>

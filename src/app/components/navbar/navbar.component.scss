@@ -18,9 +18,9 @@ mat-toolbar { //Frosted Glass Effect
   z-index: 1000;
 
   backdrop-filter: blur(10px);
-  background-color: rgba(255, 255, 255, 0.2); // Menos opaco para mezclar mejor
+  background-color: color-mix(in srgb, var(--mat-sys-surface) 35%, transparent);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  border-bottom: 1px solid color-mix(in srgb, var(--mat-sys-outline-variant) 50%, transparent);
 }
 mat-drawer{
   position: fixed;
@@ -33,4 +33,9 @@ mat-drawer{
 a:link,a:visited{
   text-decoration: none;
   color: var(--mat-sys-primary);
+}
+
+.page {
+  text-align: center;
+  min-height: 600px;
 }

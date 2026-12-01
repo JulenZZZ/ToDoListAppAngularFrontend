@@ -1,23 +1,19 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { TestBed } from '@angular/core/testing';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { provideRouter } from '@angular/router';
 import { LandingComponent } from './landing.component';
 
 describe('LandingComponent', () => {
-  let component: LandingComponent;
-  let fixture: ComponentFixture<LandingComponent>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [LandingComponent]
-    })
-    .compileComponents();
-
-    fixture = TestBed.createComponent(LandingComponent);
-    component = fixture.componentInstance;
+  it('lists the features and links to the sign up page', () => {
+    TestBed.configureTestingModule({
+      imports: [LandingComponent],
+      providers: [provideRouter([]), provideNoopAnimations()]
+    });
+    const fixture = TestBed.createComponent(LandingComponent);
     fixture.detectChanges();
-  });
+    const page = fixture.nativeElement as HTMLElement;
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(page.querySelectorAll('.feature-card').length).toBe(5);
+    expect(page.querySelector('a[href="/register"]')).not.toBeNull();
   });
 });

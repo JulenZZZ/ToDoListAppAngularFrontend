@@ -1,42 +1,18 @@
-<!--
-<h2 mat-dialog-title>Update task</h2>
-<mat-dialog-content>
-    <form [formGroup]="editForm" (ngSubmit)="onSubmit()">
-      
-    <mat-form-field appearance="fill" class="w-full">
-      <mat-label>Title</mat-label>
-      <input matInput formControlName="title" />
-    </mat-form-field>
-
-    <mat-form-field appearance="fill" class="w-full">
-      <mat-label>Description</mat-label>
-      <textarea matInput formControlName="description"></textarea>
-    </mat-form-field>
-
-    <mat-checkbox formControlName="completed">Completed</mat-checkbox>
-
-  </form>
-</mat-dialog-content>
-<mat-dialog-actions align="end">
-  <button mat-button mat-dialog-close class="warning" (click)="onSubmit()">Save</button>
-  <button mat-button mat-dialog-close class="red" (click)="onCancel()">Cancel</button>
-</mat-dialog-actions>
--->
-<h2 mat-dialog-title class="dialog-title">
-  ✏️ Edit Task
-</h2>
+<h2 mat-dialog-title class="dialog-title">✏️ Edit Task</h2>
 
 <mat-dialog-content>
-  <form [formGroup]="editForm" (ngSubmit)="onSubmit()" class="edit-form">
-    
+  <form id="edit-task-form" [formGroup]="editForm" (ngSubmit)="onSubmit()" class="edit-form">
     <mat-form-field appearance="outline" class="full-width">
       <mat-label>Title</mat-label>
-      <input matInput formControlName="title" required />
+      <input matInput formControlName="title" maxlength="100" required />
+      @if (editForm.controls.title.hasError('required')) {
+        <mat-error>Introduce a title.</mat-error>
+      }
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="full-width">
       <mat-label>Description</mat-label>
-      <textarea matInput rows="4" formControlName="description"></textarea>
+      <textarea matInput rows="4" formControlName="description" maxlength="400"></textarea>
     </mat-form-field>
 
     <mat-checkbox formControlName="completed">
@@ -46,9 +22,9 @@
 </mat-dialog-content>
 
 <mat-dialog-actions align="end" class="dialog-actions">
-  <button mat-stroked-button (click)="onCancel()">Cancel</button>
-  <button mat-flat-button  (click)="onSubmit()" [disabled]="editForm.invalid">
+  <button mat-stroked-button type="button" mat-dialog-close>Cancel</button>
+  <button mat-flat-button type="submit" form="edit-task-form" [disabled]="editForm.invalid || saving()">
     <mat-icon>save</mat-icon>
-    Save
+    {{ saving() ? 'Saving…' : 'Save' }}
   </button>
 </mat-dialog-actions>

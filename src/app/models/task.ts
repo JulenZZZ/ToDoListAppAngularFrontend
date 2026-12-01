@@ -1,8 +1,13 @@
-export interface Task{
-    id:number,
-    title:string,
-    description:string,
-    completed: boolean,
-    userId:string
-
+export interface Task {
+  id: number;
+  title: string;
+  description: string;
+  completed: boolean;
+  userId: string;
 }
+
+/** Body for creating a task: the API assigns the id and the owner. */
+export type NewTask = Pick<Task, 'title' | 'description'>;
+
+/** Body for updating a task. */
+export type TaskChanges = Pick<Task, 'title' | 'description' | 'completed'>;

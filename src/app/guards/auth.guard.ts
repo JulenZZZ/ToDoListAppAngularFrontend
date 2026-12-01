@@ -1,21 +1,11 @@
-import { Injectable } from '@angular/core';
-import { CanActivate, Router } from '@angular/router';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
-@Injectable({
-  providedIn: 'root'
-})
+/** Lets only logged-in users through; sends the rest to the login page. */
+export const authGuard: CanActivateFn = () =>
+  inject(AuthService).isAuthenticated() || inject(Router).createUrlTree(['/login']);
 
-export class AuthGuard implements CanActivate {
-  
-  constructor(private authService: AuthService, private router: Router){}
-
-  canActivate():boolean {
-    
-    if(this.authService.isAuthenticated()){
-      return true;
-    }
-    this.router.navigate(['/login']);
-    return false;
-  }
-}
+/** Keeps logged-in users away from the login and register pages. */
+export const guestGuard: CanActivateFn = () =>
+  !inject(AuthService).isAuthenticated() || inject(Router).createUrlTree(['/task']);

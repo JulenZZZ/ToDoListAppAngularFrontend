@@ -1,86 +1,54 @@
-import { ChangeDetectorRef, Component, Inject, OnInit } from '@angular/core';
-import {  FormBuilder, FormGroup,ReactiveFormsModule,Validator, Validators } from '@angular/forms';
-import { MAT_DIALOG_DATA, MatDialog, MatDialogActions, MatDialogClose, MatDialogContent, MatDialogRef, MatDialogTitle } from '@angular/material/dialog';
-import { Task } from '../../models/task';
-import { MatError, MatFormField, MatInputModule, MatLabel } from '@angular/material/input';
-import { MatCheckbox } from '@angular/material/checkbox';
-import { TaskService } from '../../services/task.service';
-import { MatIcon } from '@angular/material/icon';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { finalize } from 'rxjs';
+import { Task } from '../../models/task';
+import { TaskService } from '../../services/task.service';
+import { errorMessage } from '../../shared/http-error';
+
+export interface EditTaskDialogData {
+  task: Task;
+}
 
 @Component({
   selector: 'app-edit-task-dialog',
-  imports: [  MatDialogActions,MatDialogContent, MatFormField,MatLabel,MatError,MatCheckbox ,ReactiveFormsModule,MatInputModule,
-    MatIcon,MatButtonModule
-   ],
+  imports: [ReactiveFormsModule, MatDialogModule, MatInputModule, MatCheckboxModule, MatButtonModule, MatIconModule],
   templateUrl: './edit-task-dialog.component.html',
-  styleUrl: './edit-task-dialog.component.scss'
+  styleUrl: './edit-task-dialog.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class EditTaskDialogComponent implements OnInit {
-  editForm!:FormGroup;
-  updatedTask!: Task;
+export class EditTaskDialogComponent {
+  private readonly taskService = inject(TaskService);
+  private readonly snackBar = inject(MatSnackBar);
+  private readonly dialogRef = inject<MatDialogRef<EditTaskDialogComponent, Task>>(MatDialogRef);
+  private readonly task = inject<EditTaskDialogData>(MAT_DIALOG_DATA).task;
 
-  constructor(private taskService: TaskService, private formBuilder: FormBuilder, private cd: ChangeDetectorRef,
-    private dialogRef: MatDialogRef<EditTaskDialogComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: Task
-  ){
-    this.updatedTask= {
-      id: this.data.id ,
-      title:this.data.title,
-      description:this.data.description,
-      completed:this.data.completed,
-      userId: this.data.userId
-    };
-    this.editForm = this.formBuilder.group({
-      title: [this.updatedTask.title,[ Validators.required,Validators.maxLength(100)]],
-      description: [this.updatedTask.description, [Validators.maxLength(400)]],
-      completed: [this.updatedTask.completed]
-    })
-  }
+  protected readonly saving = signal(false);
+  protected readonly editForm = inject(NonNullableFormBuilder).group({
+    title: [this.task.title, [Validators.required, Validators.maxLength(100)]],
+    description: [this.task.description ?? '', Validators.maxLength(400)],
+    completed: [this.task.completed]
+  });
 
-    
-  
-  ngOnInit(): void{
-    this.taskService.getTaskById(this.updatedTask.id).subscribe(task => {
-      this.updatedTask = task;
-      this.editForm.patchValue(task);
-      this.cd.detectChanges();
-    });
-  }
-  
+  onSubmit(): void {
+    if (this.editForm.invalid || this.saving()) {
+      return;
+    }
 
-  onSubmit(): void{
-    if (this.editForm.valid) {
-
-      const updatedTask: Task = {
-      id: this.updatedTask.id,
-      ...this.editForm.value,
-      userId: this.updatedTask.userId
-    };
-
-
-
-      const cleanedTask = {
-        id: updatedTask.id,
-        title: updatedTask.title ?? '',
-        description: updatedTask.description ?? '',
-        completed: updatedTask.completed ?? false,
-        userId: updatedTask.userId ?? ''  // si es necesario
-      };
-      console.log('Task enviada al backend:', JSON.stringify(cleanedTask));
-
-      this.taskService.editTask(cleanedTask.id, cleanedTask).subscribe({
-        next: () => this.dialogRef.close(true),
-        error: (err) => {
-          this.dialogRef.close(false);
-          console.error('Error al actualizar la tarea:', err)
-        }
+    const { title, description, completed } = this.editForm.getRawValue();
+    this.saving.set(true);
+    this.taskService.updateTask(this.task.id, { title: title.trim(), description: description.trim(), completed })
+      .pipe(finalize(() => this.saving.set(false)))
+      .subscribe({
+        next: updated => this.dialogRef.close(updated),
+        // Keep the dialog open so the user does not lose their changes.
+        error: (error: unknown) =>
+          this.snackBar.open(errorMessage(error, 'Could not save the task.'), 'Close', { duration: 5000 })
       });
   }
-  }
-
-  onCancel(): void{
-    this.dialogRef.close();
-  }
-
 }
