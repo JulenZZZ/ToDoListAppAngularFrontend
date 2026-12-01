@@ -1,80 +1,55 @@
-<!--
-<mat-toolbar>
-    <button mat-icon-button (click)="drawer.toggle()" class="example-icon" aria-label="Example icon-button with menu icon">
-      <mat-icon>menu</mat-icon>
-    </button>
-    <span>To Do List App</span>
-    <span class="example-spacer"></span>
-    <button mat-icon-button class="example-icon favorite-icon" aria-label="Example icon-button with heart icon">
-      <mat-icon>favorite</mat-icon>
-    </button>
-    <button mat-icon-button class="example-icon" aria-label="Example icon-button with share icon">
-      <mat-icon>share</mat-icon>
-    </button>
-  </mat-toolbar>
-
-
-  
-  <mat-drawer-container autosize  >
-    <mat-drawer #drawer opened="true" mode="side" position="start">
-      I'm a drawer
-    </mat-drawer>
-    
-  </mat-drawer-container>
--->
-
-<mat-toolbar color="" class="mat-elevation-z8">
-  <button (click)="drawer.toggle()" mat-icon-button>
-      <mat-icon>menu</mat-icon>
+<mat-toolbar class="mat-elevation-z8">
+  <button mat-icon-button (click)="drawer.toggle()" aria-label="Open menu">
+    <mat-icon>menu</mat-icon>
   </button>
-  <span><a href="">To Do List App</a></span>
+  <span><a routerLink="/">To Do List App</a></span>
   <span class="example-spacer"></span>
-  <button routerLink="login" mat-button>Log in</button>
-  <button routerLink="register" mat-button>Sign up</button>
-  <!--
-  <button  mat-icon-button (click)="toggleDarkMode()">
-    <mat-icon>{{ isDarkMode ? 'dark_mode' : 'light_mode' }}</mat-icon>
+
+  <button
+    mat-icon-button
+    (click)="theme.toggle()"
+    [attr.aria-label]="theme.darkMode() ? 'Switch to light mode' : 'Switch to dark mode'"
+    [matTooltip]="theme.darkMode() ? 'Light mode' : 'Dark mode'">
+    <mat-icon>{{ theme.darkMode() ? 'light_mode' : 'dark_mode' }}</mat-icon>
   </button>
-  -->
-  <button  mat-icon-button  [matMenuTriggerFor]="profileMenu">
-      <mat-icon >account_circle</mat-icon>
-  </button>
-  <mat-menu #profileMenu="matMenu">
-    <button mat-menu-item>
-      <mat-icon>person</mat-icon>
-      <span>Profile</span>
+
+  @if (isLoggedIn()) {
+    <button mat-icon-button [matMenuTriggerFor]="profileMenu" aria-label="Account menu">
+      <mat-icon>account_circle</mat-icon>
     </button>
-    <button mat-menu-item *ngIf="(isLoggedIn$ | async)" (click)="logout()">
-      <mat-icon>logout</mat-icon>
-      <span>Log Out</span>
-    </button>
-  </mat-menu>
+    <mat-menu #profileMenu="matMenu">
+      <a mat-menu-item routerLink="/profile">
+        <mat-icon>person</mat-icon>
+        <span>Profile</span>
+      </a>
+      <button mat-menu-item (click)="logout()">
+        <mat-icon>logout</mat-icon>
+        <span>Log Out</span>
+      </button>
+    </mat-menu>
+  } @else {
+    <a mat-button routerLink="/login">Log in</a>
+    <a mat-button routerLink="/register">Sign up</a>
+  }
 </mat-toolbar>
 
 <mat-drawer-container autosize hasBackdrop="true">
   <mat-drawer #drawer mode="over" position="start">
-  <mat-nav-list>
-    <mat-list-item>
-          <button routerLink="task" mat-button><mat-icon>table</mat-icon> Tasks</button>
-      </mat-list-item>
-      <mat-list-item>
-          <button routerLink="slider" mat-button><mat-icon>explore</mat-icon> Slider</button>
-      </mat-list-item>
-      <mat-list-item>
-          <button mat-button><mat-icon>settings</mat-icon> Settings</button>
-      </mat-list-item>
-      <mat-list-item>
-          <button mat-button><mat-icon>help</mat-icon> Help</button>
-      </mat-list-item>
-      <mat-list-item>
-          <button mat-button><mat-icon>analytics</mat-icon> Analytics</button>
-      </mat-list-item>
-  </mat-nav-list>
+    <mat-nav-list>
+      @for (item of navItems; track item.path) {
+        @if (!item.requiresLogin || isLoggedIn()) {
+          <a mat-list-item [routerLink]="item.path" routerLinkActive="active-link" #rla="routerLinkActive"
+             [activated]="rla.isActive" (click)="drawer.close()">
+            <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+            <span matListItemTitle>{{ item.label }}</span>
+          </a>
+        }
+      }
+    </mat-nav-list>
   </mat-drawer>
   <mat-drawer-content>
-      <div style="text-align: center;min-height: 600px;">
-
-          <router-outlet></router-outlet>
-          </div>
+    <main class="page">
+      <router-outlet></router-outlet>
+    </main>
   </mat-drawer-content>
 </mat-drawer-container>

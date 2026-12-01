@@ -1,0 +1,66 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { TestBed } from '@angular/core/testing';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { provideRouter, Router } from '@angular/router';
+import { of, throwError } from 'rxjs';
+import { AuthService } from '../../../services/auth.service';
+import { MOCK_LOGIN } from '../../../testing/mocks/user.mock';
+import { typeInto } from '../../../testing/utils/test-bed-helpers';
+import { LoginComponent } from './login.component';
+
+describe('LoginComponent', () => {
+  let auth: jasmine.SpyObj<AuthService>;
+  let snackBar: jasmine.SpyObj<MatSnackBar>;
+  let router: Router;
+
+  beforeEach(() => {
+    auth = jasmine.createSpyObj<AuthService>('AuthService', ['login']);
+    snackBar = jasmine.createSpyObj<MatSnackBar>('MatSnackBar', ['open']);
+    TestBed.configureTestingModule({
+      imports: [LoginComponent],
+      providers: [
+        provideRouter([]),
+        provideNoopAnimations(),
+        { provide: AuthService, useValue: auth },
+        { provide: MatSnackBar, useValue: snackBar }
+      ]
+    });
+    router = TestBed.inject(Router);
+    spyOn(router, 'navigate').and.resolveTo(true);
+  });
+
+  function submit(email = MOCK_LOGIN.email, password = MOCK_LOGIN.password): void {
+    const fixture = TestBed.createComponent(LoginComponent);
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    typeInto(page, 'email', email);
+    typeInto(page, 'password', password);
+    fixture.detectChanges();
+    page.querySelector('form')!.dispatchEvent(new Event('submit'));
+  }
+
+  it('shows a login message, not a registration one, and opens the tasks', () => {
+    auth.login.and.returnValue(of(undefined));
+    submit();
+
+    expect(auth.login).toHaveBeenCalledWith(MOCK_LOGIN);
+    const message = snackBar.open.calls.mostRecent().args[0];
+    expect(message).toContain('Logged in');
+    expect(message).not.toContain('registered');
+    expect(router.navigate).toHaveBeenCalledWith(['/task']);
+  });
+
+  it('explains wrong credentials and stays on the page', () => {
+    auth.login.and.returnValue(throwError(() => new HttpErrorResponse({ status: 401 })));
+    submit();
+
+    expect(snackBar.open.calls.mostRecent().args[0]).toBe('Incorrect email or password.');
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('does not call the API with an invalid form', () => {
+    submit('not-an-email', '');
+    expect(auth.login).not.toHaveBeenCalled();
+  });
+});

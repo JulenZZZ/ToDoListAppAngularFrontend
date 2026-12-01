@@ -1,17 +1,15 @@
-import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
-import { MatCard, MatCardModule } from '@angular/material/card';
-import { MatIcon, MatIconModule } from '@angular/material/icon';
-import { MatToolbar, MatToolbarModule } from '@angular/material/toolbar';
-import { trigger, style, animate, transition } from '@angular/animations';
-import { MatButton, MatButtonModule } from '@angular/material/button';
+import { animate, style, transition, trigger } from '@angular/animations';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-landing',
-  imports: [MatCardModule,CommonModule,MatToolbarModule,MatIconModule,MatButtonModule,RouterLink],
+  imports: [MatIconModule, MatButtonModule, RouterLink],
   templateUrl: './landing.component.html',
   styleUrl: './landing.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   animations: [
     trigger('fadeIn', [
       transition(':enter', [
@@ -22,7 +20,7 @@ import { RouterLink } from '@angular/router';
   ]
 })
 export class LandingComponent {
-  features = [
+  protected readonly features = [
   {
     icon: 'check_circle',
     title: '100% Free',

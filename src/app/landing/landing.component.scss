@@ -32,21 +32,21 @@
     padding: 1.5rem;
     border-radius: 10px;
     box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-    background-color: #fafafa;
+    background-color: var(--mat-sys-surface-container-low);
     text-align: center;
 
     h3 {
       margin-bottom: 0.5rem;
-      color: #3f51b5;
+      color: var(--mat-sys-primary);
     }
 
     p {
-      color: #555;
+      color: var(--mat-sys-on-surface-variant);
     }
   }
   .feature-card mat-icon {
     margin-bottom: 0.5rem;
-    color: #3f51b5;
+    color: var(--mat-sys-primary);
   }
 }
 
@@ -63,7 +63,7 @@ footer {
   text-align: center;
   padding: 20px;
   font-size: 0.9rem;
-  color: #777;
+  color: var(--mat-sys-on-surface-variant);
 }
 
     a:link {

@@ -1,52 +1,33 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { catchError, Observable, throwError } from 'rxjs';
-import { Task } from '../models/task';
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { map, Observable } from 'rxjs';
 import { environment } from '../../enviroments/enviroments.prod';
+import { NewTask, Task, TaskChanges } from '../models/task';
 
 @Injectable({
   providedIn: 'root'
 })
 export class TaskService {
+  private readonly http = inject(HttpClient);
+  private readonly apiUrl = `${environment.apiUrl}/api/tasks`;
 
-  private apiUrl = environment.apiUrl;
-
-  constructor(private http: HttpClient) { }
-
-  getTasksByUser(): Observable<Task[]>{
-
-    return this.http.get<Task[]>(`${this.apiUrl}/api/tasks/user`).pipe(
-      catchError(err =>{
-        console.log('Error fetching tasks: ',err)
-        return throwError(() => err)
-      })
-    );
-
+  getTasksByUser(): Observable<Task[]> {
+    return this.http.get<Task[]>(`${this.apiUrl}/user`);
   }
 
-  getTaskById(id:number): Observable<Task>{
-
-    return this.http.get<Task>(`${this.apiUrl}/api/tasks/${id}`)
-
+  getTaskById(id: number): Observable<Task> {
+    return this.http.get<Task>(`${this.apiUrl}/${id}`);
   }
 
-  createTask(task: Task): Observable<Task>{
-
-    return this.http.post<Task>(`${this.apiUrl}/api/tasks`,task);
-
+  createTask(task: NewTask): Observable<Task> {
+    return this.http.post<Task>(this.apiUrl, task);
   }
 
-  deleteTask(id: number): Observable<void>{
-
-    return this.http.delete<void>(`${this.apiUrl}/api/tasks/${id}`);
-
+  updateTask(id: number, changes: TaskChanges): Observable<Task> {
+    return this.http.put<Task>(`${this.apiUrl}/${id}`, changes);
   }
 
-  editTask(id:number, taskDto:any): Observable<void>{
-
-    return this.http.put<void>(`${this.apiUrl}/api/tasks/${id}`, taskDto);
-    
+  deleteTask(id: number): Observable<void> {
+    return this.http.delete<unknown>(`${this.apiUrl}/${id}`).pipe(map(() => undefined));
   }
-
-  
 }
