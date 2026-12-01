@@ -1,5 +1,14 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  signal,
+  viewChild
+} from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -13,6 +22,14 @@ import { Task } from '../../models/task';
 import { TaskService } from '../../services/task.service';
 import { errorMessage } from '../../shared/http-error';
 import { EditTaskDialogComponent, EditTaskDialogData } from '../dialog/edit-task-dialog.component';
+
+/** How long the "Undo" button stays available after deleting a task. */
+export const UNDO_DELETE_MS = 5000;
+
+/** Lower case and without accents, so "cafe" finds "Café". */
+function normalize(text: string): string {
+  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+}
 
 @Component({
   selector: 'app-cards',
@@ -28,18 +45,38 @@ import { EditTaskDialogComponent, EditTaskDialogData } from '../dialog/edit-task
   ],
   templateUrl: './cards.component.html',
   styleUrl: './cards.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:keydown)': 'onShortcut($event)'
+  }
 })
 export class CardsComponent {
   private readonly taskService = inject(TaskService);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
+
+  /** Deleted tasks waiting for the undo time to pass before the API call. */
+  private readonly pendingDeletes = new Map<number, Task>();
 
   protected readonly tasks = signal<Task[]>([]);
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
-  protected readonly pendingTasks = computed(() => this.tasks().filter(task => !task.completed));
-  protected readonly completedTasks = computed(() => this.tasks().filter(task => task.completed));
+  protected readonly query = signal('');
+
+  protected readonly visibleTasks = computed(() => {
+    const terms = normalize(this.query()).split(/\s+/).filter(Boolean);
+    if (!terms.length) {
+      return this.tasks();
+    }
+    return this.tasks().filter(task => {
+      const text = normalize(`${task.title} ${task.description ?? ''}`);
+      return terms.every(term => text.includes(term));
+    });
+  });
+  protected readonly pendingTasks = computed(() => this.visibleTasks().filter(task => !task.completed));
+  protected readonly completedTasks = computed(() => this.visibleTasks().filter(task => task.completed));
+  protected readonly isSearching = computed(() => this.query().trim().length > 0);
 
   protected readonly newTaskForm = inject(NonNullableFormBuilder).group({
     title: ['', [Validators.required, Validators.maxLength(100)]],
@@ -48,6 +85,12 @@ export class CardsComponent {
 
   constructor() {
     this.loadTasks();
+    // Leaving the page confirms any delete that can still be undone.
+    inject(DestroyRef).onDestroy(() => {
+      for (const task of this.pendingDeletes.values()) {
+        this.commitDelete(task);
+      }
+    });
   }
 
   loadTasks(): void {
@@ -85,10 +128,23 @@ export class CardsComponent {
     });
   }
 
+  /** Hides the task at once and deletes it on the server unless the user presses Undo. */
   deleteTask(task: Task): void {
-    this.taskService.deleteTask(task.id).subscribe({
-      next: () => this.tasks.update(tasks => tasks.filter(t => t.id !== task.id)),
-      error: (error: unknown) => this.notify(errorMessage(error, 'Could not delete the task.'))
+    const index = this.tasks().findIndex(t => t.id === task.id);
+    this.tasks.update(tasks => tasks.filter(t => t.id !== task.id));
+    this.pendingDeletes.set(task.id, task);
+
+    const ref = this.snackBar.open(`"${task.title}" deleted`, 'Undo', { duration: UNDO_DELETE_MS });
+    ref.afterDismissed().subscribe(({ dismissedByAction }) => {
+      if (!this.pendingDeletes.has(task.id)) {
+        return;
+      }
+      if (dismissedByAction) {
+        this.pendingDeletes.delete(task.id);
+        this.restore(task, index);
+      } else {
+        this.commitDelete(task, index);
+      }
     });
   }
 
@@ -104,6 +160,46 @@ export class CardsComponent {
           this.tasks.update(tasks => tasks.map(t => (t.id === updated.id ? updated : t)));
         }
       });
+  }
+
+  clearSearch(): void {
+    this.query.set('');
+    this.searchInput()?.nativeElement.focus();
+  }
+
+  /** "/" focuses the search box, Escape clears it. */
+  onShortcut(event: KeyboardEvent): void {
+    const input = this.searchInput()?.nativeElement;
+    const target = event.target;
+    const typing = target instanceof Element && !!target.closest('input, textarea, select, [contenteditable="true"]');
+
+    if (event.key === '/' && !typing && !this.dialog.openDialogs.length) {
+      event.preventDefault();
+      input?.focus();
+    } else if (event.key === 'Escape' && target === input && this.query()) {
+      this.query.set('');
+    }
+  }
+
+  private commitDelete(task: Task, index = 0): void {
+    this.pendingDeletes.delete(task.id);
+    this.taskService.deleteTask(task.id).subscribe({
+      error: (error: unknown) => {
+        this.restore(task, index);
+        this.notify(errorMessage(error, 'Could not delete the task.'));
+      }
+    });
+  }
+
+  private restore(task: Task, index: number): void {
+    this.tasks.update(tasks => {
+      if (tasks.some(t => t.id === task.id)) {
+        return tasks;
+      }
+      const copy = [...tasks];
+      copy.splice(Math.min(Math.max(index, 0), copy.length), 0, task);
+      return copy;
+    });
   }
 
   private notify(message: string): void {

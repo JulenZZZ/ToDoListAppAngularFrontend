@@ -18,13 +18,48 @@
   }
 </ng-template>
 
+<div class="search-bar" role="search">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-field">
+    <mat-icon matPrefix>search</mat-icon>
+    <mat-label>Search tasks</mat-label>
+    <input
+      #searchInput
+      matInput
+      type="search"
+      autocomplete="off"
+      [value]="query()"
+      (input)="query.set(searchInput.value)"
+      aria-describedby="search-hint" />
+    @if (isSearching()) {
+      <button matSuffix mat-icon-button type="button" aria-label="Clear search" (click)="clearSearch()">
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+  </mat-form-field>
+  <span id="search-hint" class="search-hint" aria-live="polite">
+    @if (isSearching()) {
+      {{ visibleTasks().length }} of {{ tasks().length }} tasks
+    } @else {
+      Press <kbd>/</kbd> to search
+    }
+  </span>
+</div>
+
 <div class="task-container">
   <section class="task-column">
     <h2><mat-icon>pending_actions</mat-icon> Pending Tasks</h2>
     @for (task of pendingTasks(); track task.id; let last = $last) {
       <ng-container *ngTemplateOutlet="taskCard; context: { $implicit: task, last }"></ng-container>
     } @empty {
-      <p class="empty">{{ loading() ? 'Loading tasks…' : 'No pending tasks. Add one below.' }}</p>
+      <p class="empty">
+        @if (loading()) {
+          Loading tasks…
+        } @else if (isSearching()) {
+          No pending tasks match "{{ query() }}".
+        } @else {
+          No pending tasks. Add one below.
+        }
+      </p>
     }
   </section>
 
@@ -34,7 +69,7 @@
       <ng-container *ngTemplateOutlet="taskCard; context: { $implicit: task, last }"></ng-container>
     } @empty {
       @if (!loading()) {
-        <p class="empty">No completed tasks yet.</p>
+        <p class="empty">{{ isSearching() ? 'No completed tasks match "' + query() + '".' : 'No completed tasks yet.' }}</p>
       }
     }
   </section>

@@ -44,7 +44,11 @@ export class HelpComponent {
     },
     {
       question: 'How do I delete a task?',
-      answer: 'Press the bin on the task. Deleting cannot be undone.'
+      answer: 'Press the bin on the task. You have 5 seconds to press "Undo" in the message at the bottom to get it back.'
+    },
+    {
+      question: 'How do I find a task?',
+      answer: 'Type in the search box above your tasks, or press "/" to jump to it. It matches titles and descriptions, ignoring accents and capitals. Press Escape to clear it.'
     },
     {
       question: 'Why was I logged out?',
