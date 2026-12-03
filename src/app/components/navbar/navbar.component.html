@@ -27,6 +27,9 @@
   </button>
 
   @if (isLoggedIn()) {
+    @if (user()?.isDemo) {
+      <a class="demo-badge" routerLink="/profile">{{ t.demo }}</a>
+    }
     <button mat-icon-button [matMenuTriggerFor]="profileMenu" [attr.aria-label]="t.accountMenu">
       <mat-icon>account_circle</mat-icon>
     </button>

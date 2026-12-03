@@ -32,5 +32,11 @@
     </div>
 
     <p class="auth-switch">{{ t.noAccount }} <a routerLink="/register">{{ t.signUp }}</a></p>
+
+    <div class="divider" aria-hidden="true"><span>{{ t.or }}</span></div>
+    <div class="demo">
+      <app-demo-button />
+      <p class="hint">{{ t.demoHint }}</p>
+    </div>
   </form>
 </div>

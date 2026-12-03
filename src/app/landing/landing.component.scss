@@ -45,9 +45,15 @@
   --mdc-filled-button-label-text-color: #4a3b8f;
 }
 
-.secondary-cta {
-  --mdc-outlined-button-label-text-color: #fff;
-  --mdc-outlined-button-outline-color: rgba(255, 255, 255, 0.8);
+.link-cta {
+  --mdc-text-button-label-text-color: #fff;
+}
+
+.cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
 }
 
 .features {

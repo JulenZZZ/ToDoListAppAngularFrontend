@@ -7,7 +7,8 @@
       <a mat-flat-button class="primary-cta" routerLink="/task"><mat-icon>table</mat-icon> {{ t.openTasks }}</a>
     } @else {
       <a mat-flat-button class="primary-cta" routerLink="/register">{{ t.getStarted }}</a>
-      <a mat-stroked-button class="secondary-cta" routerLink="/login">{{ t.logIn }}</a>
+      <app-demo-button appearance="on-dark" />
+      <a mat-button class="link-cta" routerLink="/login">{{ t.logIn }}</a>
     }
   </div>
 </section>
@@ -29,7 +30,10 @@
   <section class="cta" @fadeIn>
     <h2>{{ t.ctaHeading }}</h2>
     <p>{{ t.ctaText }}</p>
-    <a mat-flat-button routerLink="/register">{{ t.getStarted }}</a>
+    <div class="cta-actions">
+      <a mat-flat-button routerLink="/register">{{ t.getStarted }}</a>
+      <app-demo-button />
+    </div>
   </section>
 }
 

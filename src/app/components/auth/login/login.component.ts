@@ -9,10 +9,11 @@ import { finalize } from 'rxjs';
 import { AuthService } from '../../../services/auth.service';
 import { LanguageService } from '../../../services/language.service';
 import { errorMessage, tooManyMessage } from '../../../shared/http-error';
+import { DemoButtonComponent } from '../demo-button/demo-button.component';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, MatInputModule, MatButtonModule, RouterLink],
+  imports: [ReactiveFormsModule, MatInputModule, MatButtonModule, RouterLink, DemoButtonComponent],
   templateUrl: './login.component.html',
   styleUrl: '../auth-form.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

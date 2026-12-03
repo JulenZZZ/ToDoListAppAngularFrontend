@@ -44,6 +44,11 @@ export class AuthService {
     return this.http.post<UserInfo>(`${this.apiUrl}/login`, data).pipe(tap(user => this.startSession(user)));
   }
 
+  /** Signs in to a new demo account of its own, with sample tasks in the user's language. */
+  demo(language: string): Observable<UserInfo> {
+    return this.http.post<UserInfo>(`${this.apiUrl}/demo`, { language }).pipe(tap(user => this.startSession(user)));
+  }
+
   /** Loads the user from the API (renewing the session first if needed). */
   loadUser(): Observable<UserInfo> {
     return this.http.get<UserInfo>(`${this.apiUrl}/me`).pipe(tap(user => this.currentUser.set(user)));

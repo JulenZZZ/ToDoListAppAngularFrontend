@@ -16,6 +16,8 @@ export interface UserInfo {
   name: string;
   email: string;
   emailConfirmed: boolean;
+  /** A throwaway demo account, deleted after a day. */
+  isDemo?: boolean;
 }
 
 /** What the server can do: email is off until it has a sender configured. */

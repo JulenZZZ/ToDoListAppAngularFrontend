@@ -45,6 +45,7 @@ export class NavbarComponent {
   protected readonly i18n = inject(LanguageService);
   protected readonly languages = LANGUAGES;
   protected readonly isLoggedIn = this.authService.isLoggedIn;
+  protected readonly user = this.authService.user;
   protected readonly navItems: NavItem[] = [
     { path: '/task', icon: 'table', label: 'tasks', requiresLogin: true },
     { path: '/analytics', icon: 'analytics', label: 'analytics', requiresLogin: true },

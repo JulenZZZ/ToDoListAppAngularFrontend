@@ -39,7 +39,8 @@ const en = {
     lightMode: 'Light mode',
     darkMode: 'Dark mode',
     switchToLight: 'Switch to light mode',
-    switchToDark: 'Switch to dark mode'
+    switchToDark: 'Switch to dark mode',
+    demo: 'Demo'
   },
   errors: {
     unreachable: 'Cannot reach the server. Check your connection and try again.',
@@ -53,7 +54,8 @@ const en = {
     register: 'Could not create the account. Please try again.',
     tooManyAttempts: 'Too many attempts. Wait a minute and try again.',
     lockedOut: 'Too many wrong passwords. The account is locked for 5 minutes.',
-    sessionExpired: 'Your session has ended. Log in again.'
+    sessionExpired: 'Your session has ended. Log in again.',
+    demo: 'Could not start the demo. Please try again.'
   },
   landing: {
     heading: 'Your Free & Smart Task Manager',
@@ -75,7 +77,8 @@ const en = {
     ],
     logIn: 'Log in',
     openTasks: 'Open my tasks',
-    featuresHeading: 'Everything you need, nothing you don\'t'
+    featuresHeading: 'Everything you need, nothing you don\'t',
+    tryDemo: 'Try the demo'
   },
   auth: {
     loginTitle: 'Login',
@@ -101,7 +104,12 @@ const en = {
     wrongCredentials: 'Incorrect email or password.',
     registered: 'Account created. Welcome!',
     forgotPassword: 'Forgot your password?',
-    registeredVerify: 'Account created. We have sent you an email to verify your address.'
+    registeredVerify: 'Account created. We have sent you an email to verify your address.',
+    tryDemo: 'Try the demo',
+    demoHint: 'No sign-up: you get sample tasks to play with. Everything is deleted after 24 hours.',
+    or: 'or',
+    demoStarted: 'Demo started. The demo and its tasks are deleted after 24 hours.',
+    startingDemo: 'Preparing your demo…'
   },
   tasks: {
     searchLabel: 'Search tasks',
@@ -185,7 +193,10 @@ const en = {
     saveError: 'Could not save the changes.',
     exportError: 'Could not download your data.',
     settings: 'Settings',
-    logOut: 'Log out'
+    logOut: 'Log out',
+    demoTitle: 'Demo account',
+    demoText: 'This account and its tasks are deleted 24 hours after you started the demo.',
+    createAccount: 'Create my own account'
   },
   recovery: {
     forgotTitle: 'Reset your password',
@@ -218,7 +229,8 @@ const en = {
     confirm: 'Delete forever',
     deleting: 'Deleting…',
     wrongPassword: 'Incorrect password.',
-    deleted: 'Your account has been deleted.'
+    deleted: 'Your account has been deleted.',
+    demoText: 'The demo and its tasks will be deleted now.'
   },
   settings: {
     title: 'Settings',
@@ -299,6 +311,10 @@ const en = {
       {
         question: 'Why does the app sometimes take a while to start?',
         answer: 'The server sleeps when nobody is using it. The first request after a quiet period can take up to 45 seconds while it wakes up; after that it answers quickly.'
+      },
+      {
+        question: 'Can I try the app without signing up?',
+        answer: 'Yes. Press "Try the demo" on the home or login page. You get your own demo account with sample tasks; it is deleted after 24 hours.'
       }
     ]
   }
@@ -343,7 +359,8 @@ const es: Translations = {
     lightMode: 'Modo claro',
     darkMode: 'Modo oscuro',
     switchToLight: 'Cambiar a modo claro',
-    switchToDark: 'Cambiar a modo oscuro'
+    switchToDark: 'Cambiar a modo oscuro',
+    demo: 'Demo'
   },
   errors: {
     unreachable: 'No se puede conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.',
@@ -357,7 +374,8 @@ const es: Translations = {
     register: 'No se ha podido crear la cuenta. Inténtalo de nuevo.',
     tooManyAttempts: 'Demasiados intentos. Espera un minuto y vuelve a intentarlo.',
     lockedOut: 'Demasiadas contraseñas incorrectas. La cuenta queda bloqueada 5 minutos.',
-    sessionExpired: 'Tu sesión ha terminado. Vuelve a iniciar sesión.'
+    sessionExpired: 'Tu sesión ha terminado. Vuelve a iniciar sesión.',
+    demo: 'No se ha podido iniciar la demo. Inténtalo de nuevo.'
   },
   landing: {
     heading: 'Tu gestor de tareas gratuito e inteligente',
@@ -379,7 +397,8 @@ const es: Translations = {
     ],
     logIn: 'Iniciar sesión',
     openTasks: 'Abrir mis tareas',
-    featuresHeading: 'Todo lo que necesitas, nada que sobre'
+    featuresHeading: 'Todo lo que necesitas, nada que sobre',
+    tryDemo: 'Probar la demo'
   },
   auth: {
     loginTitle: 'Iniciar sesión',
@@ -405,7 +424,12 @@ const es: Translations = {
     wrongCredentials: 'Email o contraseña incorrectos.',
     registered: 'Cuenta creada. ¡Te damos la bienvenida!',
     forgotPassword: '¿Has olvidado tu contraseña?',
-    registeredVerify: 'Cuenta creada. Te hemos enviado un correo para verificar tu dirección.'
+    registeredVerify: 'Cuenta creada. Te hemos enviado un correo para verificar tu dirección.',
+    tryDemo: 'Probar la demo',
+    demoHint: 'Sin registro: tendrás tareas de ejemplo para probar. Todo se borra a las 24 horas.',
+    or: 'o',
+    demoStarted: 'Demo iniciada. La demo y sus tareas se borran a las 24 horas.',
+    startingDemo: 'Preparando tu demo…'
   },
   tasks: {
     searchLabel: 'Buscar tareas',
@@ -489,7 +513,10 @@ const es: Translations = {
     saveError: 'No se han podido guardar los cambios.',
     exportError: 'No se han podido descargar tus datos.',
     settings: 'Ajustes',
-    logOut: 'Cerrar sesión'
+    logOut: 'Cerrar sesión',
+    demoTitle: 'Cuenta demo',
+    demoText: 'Esta cuenta y sus tareas se borran 24 horas después de empezar la demo.',
+    createAccount: 'Crear mi propia cuenta'
   },
   recovery: {
     forgotTitle: 'Recupera tu contraseña',
@@ -522,7 +549,8 @@ const es: Translations = {
     confirm: 'Borrar para siempre',
     deleting: 'Borrando…',
     wrongPassword: 'Contraseña incorrecta.',
-    deleted: 'Tu cuenta se ha borrado.'
+    deleted: 'Tu cuenta se ha borrado.',
+    demoText: 'La demo y sus tareas se borrarán ahora.'
   },
   settings: {
     title: 'Ajustes',
@@ -603,6 +631,10 @@ const es: Translations = {
       {
         question: '¿Por qué la app a veces tarda en arrancar?',
         answer: 'El servidor se duerme cuando nadie lo usa. La primera petición tras un rato sin uso puede tardar hasta 45 segundos mientras despierta; después responde rápido.'
+      },
+      {
+        question: '¿Puedo probar la app sin registrarme?',
+        answer: 'Sí. Pulsa "Probar la demo" en la página de inicio o en la de iniciar sesión. Tendrás tu propia cuenta demo con tareas de ejemplo; se borra a las 24 horas.'
       }
     ]
   }
@@ -645,7 +677,8 @@ const pl: Translations = {
     lightMode: 'Tryb jasny',
     darkMode: 'Tryb ciemny',
     switchToLight: 'Przełącz na tryb jasny',
-    switchToDark: 'Przełącz na tryb ciemny'
+    switchToDark: 'Przełącz na tryb ciemny',
+    demo: 'Demo'
   },
   errors: {
     unreachable: 'Nie można połączyć się z serwerem. Sprawdź połączenie i spróbuj ponownie.',
@@ -659,7 +692,8 @@ const pl: Translations = {
     register: 'Nie udało się utworzyć konta. Spróbuj ponownie.',
     tooManyAttempts: 'Zbyt wiele prób. Odczekaj minutę i spróbuj ponownie.',
     lockedOut: 'Zbyt wiele błędnych haseł. Konto jest zablokowane na 5 minut.',
-    sessionExpired: 'Twoja sesja wygasła. Zaloguj się ponownie.'
+    sessionExpired: 'Twoja sesja wygasła. Zaloguj się ponownie.',
+    demo: 'Nie udało się uruchomić demo. Spróbuj ponownie.'
   },
   landing: {
     heading: 'Twój darmowy i inteligentny menedżer zadań',
@@ -681,7 +715,8 @@ const pl: Translations = {
     ],
     logIn: 'Zaloguj się',
     openTasks: 'Otwórz moje zadania',
-    featuresHeading: 'Wszystko, czego potrzebujesz, nic ponadto'
+    featuresHeading: 'Wszystko, czego potrzebujesz, nic ponadto',
+    tryDemo: 'Wypróbuj demo'
   },
   auth: {
     loginTitle: 'Logowanie',
@@ -707,7 +742,12 @@ const pl: Translations = {
     wrongCredentials: 'Nieprawidłowy email lub hasło.',
     registered: 'Konto utworzone. Witamy!',
     forgotPassword: 'Nie pamiętasz hasła?',
-    registeredVerify: 'Konto utworzone. Wysłaliśmy e-mail, aby potwierdzić twój adres.'
+    registeredVerify: 'Konto utworzone. Wysłaliśmy e-mail, aby potwierdzić twój adres.',
+    tryDemo: 'Wypróbuj demo',
+    demoHint: 'Bez rejestracji: dostaniesz przykładowe zadania do wypróbowania. Wszystko zostanie usunięte po 24 godzinach.',
+    or: 'lub',
+    demoStarted: 'Demo uruchomione. Demo i jego zadania zostaną usunięte po 24 godzinach.',
+    startingDemo: 'Przygotowywanie demo…'
   },
   tasks: {
     searchLabel: 'Szukaj zadań',
@@ -791,7 +831,10 @@ const pl: Translations = {
     saveError: 'Nie udało się zapisać zmian.',
     exportError: 'Nie udało się pobrać danych.',
     settings: 'Ustawienia',
-    logOut: 'Wyloguj się'
+    logOut: 'Wyloguj się',
+    demoTitle: 'Konto demo',
+    demoText: 'To konto i jego zadania zostaną usunięte 24 godziny po uruchomieniu demo.',
+    createAccount: 'Załóż własne konto'
   },
   recovery: {
     forgotTitle: 'Zresetuj hasło',
@@ -824,7 +867,8 @@ const pl: Translations = {
     confirm: 'Usuń na zawsze',
     deleting: 'Usuwanie…',
     wrongPassword: 'Nieprawidłowe hasło.',
-    deleted: 'Twoje konto zostało usunięte.'
+    deleted: 'Twoje konto zostało usunięte.',
+    demoText: 'Demo i jego zadania zostaną teraz usunięte.'
   },
   settings: {
     title: 'Ustawienia',
@@ -905,6 +949,10 @@ const pl: Translations = {
       {
         question: 'Dlaczego aplikacja czasem długo się uruchamia?',
         answer: 'Serwer usypia, gdy nikt go nie używa. Pierwsze żądanie po przerwie może potrwać do 45 sekund, zanim się wybudzi; potem odpowiada szybko.'
+      },
+      {
+        question: 'Czy mogę wypróbować aplikację bez rejestracji?',
+        answer: 'Tak. Naciśnij "Wypróbuj demo" na stronie głównej lub logowania. Dostaniesz własne konto demo z przykładowymi zadaniami; zostanie usunięte po 24 godzinach.'
       }
     ]
   }

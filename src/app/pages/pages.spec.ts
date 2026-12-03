@@ -45,6 +45,20 @@ describe('pages', () => {
     expect(page.textContent).toContain('Delete account');
   });
 
+  it('Profile of a demo explains it is temporary and has no password or email settings', () => {
+    TestBed.inject(AuthService).setUser({ ...MOCK_USER, isDemo: true });
+    const fixture = TestBed.createComponent(ProfileComponent);
+    fixture.detectChanges();
+    httpTesting().expectOne(`${environment.apiUrl}/api/auth/features`).flush({ email: true });
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+
+    expect(page.textContent).toContain('Demo account');
+    expect(page.textContent).toContain('Create my own account');
+    expect(page.querySelector('[formcontrolname="currentPassword"]')).toBeNull();
+    expect(page.textContent).not.toContain('Send verification email');
+  });
+
   it('Profile saves a new name', () => {
     TestBed.inject(AuthService).setUser(MOCK_USER);
     const fixture = TestBed.createComponent(ProfileComponent);

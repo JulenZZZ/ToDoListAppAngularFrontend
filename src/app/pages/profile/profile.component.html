@@ -15,6 +15,16 @@
       </button>
     </form>
 
+    @if (user.isDemo) {
+      <div class="demo-note" role="note">
+        <mat-icon aria-hidden="true">science</mat-icon>
+        <div>
+          <strong>{{ t.demoTitle }}</strong>
+          <p>{{ t.demoText }}</p>
+          <button mat-flat-button type="button" (click)="createOwnAccount()">{{ t.createAccount }}</button>
+        </div>
+      </div>
+    } @else {
     <div class="email">
       <mat-icon aria-hidden="true">mail</mat-icon>
       <span class="email-address">{{ user.email }}</span>
@@ -32,7 +42,9 @@
       }
     </div>
     <p class="hint small">{{ t.sessionNote }}</p>
+    }
 
+    @if (!user.isDemo) {
     <h2>{{ t.password }}</h2>
     <form class="stack" [formGroup]="passwordForm" (ngSubmit)="changePassword()">
       <input type="email" class="visually-hidden" autocomplete="username" [value]="user.email" readonly tabindex="-1" aria-hidden="true" />
@@ -56,6 +68,7 @@
         <button mat-stroked-button type="submit" [disabled]="busy() === 'password'">{{ t.changePassword }}</button>
       </div>
     </form>
+    }
 
     <h2>{{ t.data }}</h2>
     <p class="hint">{{ t.exportText }}</p>

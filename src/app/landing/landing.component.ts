@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
+import { DemoButtonComponent } from '../components/auth/demo-button/demo-button.component';
 import { AuthService } from '../services/auth.service';
 import { LanguageService } from '../services/language.service';
 
@@ -11,7 +12,7 @@ const FEATURE_ICONS = ['check_circle', 'speed', 'event', 'cloud_done', 'lock', '
 
 @Component({
   selector: 'app-landing',
-  imports: [MatIconModule, MatButtonModule, RouterLink],
+  imports: [MatIconModule, MatButtonModule, RouterLink, DemoButtonComponent],
   templateUrl: './landing.component.html',
   styleUrl: './landing.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

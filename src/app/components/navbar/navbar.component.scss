@@ -39,3 +39,14 @@ a:link,a:visited{
   text-align: center;
   min-height: 600px;
 }
+
+.demo-badge {
+  margin-right: 0.25rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--mat-sys-on-tertiary-container) !important;
+  background: var(--mat-sys-tertiary-container);
+}

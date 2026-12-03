@@ -15,7 +15,7 @@ describe('LoginComponent', () => {
   let router: Router;
 
   beforeEach(() => {
-    auth = jasmine.createSpyObj<AuthService>('AuthService', ['login']);
+    auth = jasmine.createSpyObj<AuthService>('AuthService', ['login', 'demo']);
     snackBar = jasmine.createSpyObj<MatSnackBar>('MatSnackBar', ['open']);
     TestBed.configureTestingModule({
       imports: [LoginComponent],
@@ -82,5 +82,19 @@ describe('LoginComponent', () => {
     const fixture = TestBed.createComponent(LoginComponent);
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).querySelector('a[href="/forgot-password"]')).not.toBeNull();
+  });
+
+  it('starts a demo without signing up and opens its tasks', () => {
+    auth.demo.and.returnValue(of({ ...MOCK_USER, isDemo: true }));
+    const fixture = TestBed.createComponent(LoginComponent);
+    fixture.detectChanges();
+
+    const button = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button'))
+      .find(b => b.textContent?.includes('Try the demo'))!;
+    button.click();
+
+    expect(auth.demo).toHaveBeenCalledWith('en');
+    expect(snackBar.open.calls.mostRecent().args[0]).toContain('deleted after 24 hours');
+    expect(router.navigate).toHaveBeenCalledWith(['/task']);
   });
 });

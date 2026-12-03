@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatInputModule } from '@angular/material/input';
 import { finalize } from 'rxjs';
 import { AccountService } from '../../services/account.service';
@@ -17,11 +17,15 @@ import { errorMessage, identityErrorCodes, tooManyMessage } from '../../shared/h
     <form [formGroup]="form" (ngSubmit)="confirm()">
       <h2 mat-dialog-title>{{ t.title }}</h2>
       <mat-dialog-content>
-        <p>{{ t.text }}</p>
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>{{ t.password }}</mat-label>
-          <input matInput type="password" formControlName="password" autocomplete="current-password" required cdkFocusInitial />
-        </mat-form-field>
+        @if (demo) {
+          <p>{{ t.demoText }}</p>
+        } @else {
+          <p>{{ t.text }}</p>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>{{ t.password }}</mat-label>
+            <input matInput type="password" formControlName="password" autocomplete="current-password" required />
+          </mat-form-field>
+        }
         @if (error()) {
           <p class="error" role="alert">{{ error() }}</p>
         }
@@ -47,7 +51,9 @@ export class DeleteAccountDialogComponent {
   protected readonly i18n = inject(LanguageService);
   protected readonly deleting = signal(false);
   protected readonly error = signal<string | null>(null);
-  protected readonly form = inject(NonNullableFormBuilder).group({ password: ['', Validators.required] });
+  /** Demo accounts have no password anyone knows: no field to fill. */
+  protected readonly demo = !!inject<{ demo?: boolean } | null>(MAT_DIALOG_DATA, { optional: true })?.demo;
+  protected readonly form = inject(NonNullableFormBuilder).group({ password: ['', this.demo ? [] : Validators.required] });
 
   confirm(): void {
     if (this.form.invalid || this.deleting()) {

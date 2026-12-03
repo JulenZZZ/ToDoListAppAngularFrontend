@@ -131,7 +131,12 @@ export class ProfileComponent {
 
   deleteAccount(): void {
     this.dialog
-      .open(DeleteAccountDialogComponent, { width: '440px', maxWidth: '95vw', autoFocus: 'first-tabbable' })
+      .open(DeleteAccountDialogComponent, {
+        width: '440px',
+        maxWidth: '95vw',
+        autoFocus: 'first-tabbable',
+        data: { demo: !!this.user()?.isDemo }
+      })
       .afterClosed()
       .subscribe(deleted => {
         if (deleted) {
@@ -139,6 +144,12 @@ export class ProfileComponent {
           this.router.navigate(['/']);
         }
       });
+  }
+
+  /** Leaves the demo (it is deleted later anyway) and opens the sign-up page. */
+  createOwnAccount(): void {
+    this.auth.logout();
+    this.router.navigate(['/register']);
   }
 
   logout(): void {
