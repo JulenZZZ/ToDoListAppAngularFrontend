@@ -22,15 +22,15 @@ describe('TaskService', () => {
     expect(http.expectOne(`${api}/user`).request.method).toBe('GET');
   });
 
-  it('creates a task with only its title and description', () => {
-    service.createTask({ title: 'Buy milk', description: '' }).subscribe();
+  it('creates a task with its title, description and due date', () => {
+    service.createTask({ title: 'Buy milk', description: '', dueDate: '2026-12-24' }).subscribe();
     const req = http.expectOne(api);
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ title: 'Buy milk', description: '' });
+    expect(req.request.body).toEqual({ title: 'Buy milk', description: '', dueDate: '2026-12-24' });
   });
 
   it('updates and deletes by id', () => {
-    service.updateTask(7, { title: 'T', description: 'D', completed: true }).subscribe();
+    service.updateTask(7, { title: 'T', description: 'D', completed: true, dueDate: null }).subscribe();
     expect(http.expectOne(`${api}/7`).request.method).toBe('PUT');
 
     service.deleteTask(7).subscribe();

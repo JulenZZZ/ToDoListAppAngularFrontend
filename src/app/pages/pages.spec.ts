@@ -5,6 +5,7 @@ import { MOCK_TASKS } from '../testing/mocks/task.mock';
 import { fakeToken, MOCK_USER } from '../testing/mocks/user.mock';
 import { httpTesting, provideTestApp } from '../testing/utils/test-bed-helpers';
 import { DARK_MODE_KEY } from '../services/theme.service';
+import { toIsoDate } from '../shared/due-date';
 import { AnalyticsComponent } from './analytics/analytics.component';
 import { HelpComponent } from './help/help.component';
 import { ProfileComponent } from './profile/profile.component';
@@ -35,15 +36,22 @@ describe('pages', () => {
     expect(text).toContain(MOCK_USER.email);
   });
 
-  it('Analytics counts pending and completed tasks', () => {
+  it('Analytics counts pending, completed, overdue and due-today tasks', () => {
     const fixture = TestBed.createComponent(AnalyticsComponent);
     fixture.detectChanges();
-    httpTesting().expectOne(`${environment.apiUrl}/api/tasks/user`).flush(MOCK_TASKS);
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    httpTesting().expectOne(`${environment.apiUrl}/api/tasks/user`).flush([
+      { ...MOCK_TASKS[0], dueDate: toIsoDate(yesterday) },
+      { ...MOCK_TASKS[1], dueDate: toIsoDate(new Date()) },
+      // Completed tasks are never overdue
+      { ...MOCK_TASKS[2], dueDate: toIsoDate(yesterday) }
+    ]);
     fixture.detectChanges();
 
     const values = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.stat-value'))
       .map(element => element.textContent?.trim());
-    expect(values).toEqual(['3', '2', '1']);
+    expect(values).toEqual(['3', '2', '1', '1', '1']);
     expect(fixture.nativeElement.textContent).toContain('33%');
   });
 

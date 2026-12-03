@@ -4,6 +4,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
 import { Task } from '../../models/task';
+import { daysUntil } from '../../shared/due-date';
 import { TaskService } from '../../services/task.service';
 import { errorMessage } from '../../shared/http-error';
 
@@ -34,6 +35,14 @@ import { errorMessage } from '../../shared/http-error';
             <span class="stat-value">{{ stats().completed }}</span>
             <span class="stat-label">Completed</span>
           </div>
+          <div class="stat" [class.stat-alert]="stats().overdue > 0">
+            <span class="stat-value">{{ stats().overdue }}</span>
+            <span class="stat-label">Overdue</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value">{{ stats().dueToday }}</span>
+            <span class="stat-label">Due today</span>
+          </div>
         </div>
 
         <h2>Completion</h2>
@@ -53,7 +62,17 @@ export class AnalyticsComponent {
   protected readonly stats = computed(() => {
     const total = this.tasks().length;
     const completed = this.tasks().filter(task => task.completed).length;
-    return { total, completed, pending: total - completed, rate: total ? completed / total : 0 };
+    const dueIn = this.tasks()
+      .filter(task => !task.completed && task.dueDate)
+      .map(task => daysUntil(task.dueDate!));
+    return {
+      total,
+      completed,
+      pending: total - completed,
+      overdue: dueIn.filter(days => days < 0).length,
+      dueToday: dueIn.filter(days => days === 0).length,
+      rate: total ? completed / total : 0
+    };
   });
 
   constructor() {

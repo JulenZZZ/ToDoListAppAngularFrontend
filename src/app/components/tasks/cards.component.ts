@@ -12,6 +12,8 @@ import {
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { provideNativeDateAdapter } from '@angular/material/core';
+import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatDialog } from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
@@ -20,6 +22,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Task } from '../../models/task';
 import { TaskService } from '../../services/task.service';
+import { byDueDate, dueInfo, toIsoDate } from '../../shared/due-date';
 import { errorMessage } from '../../shared/http-error';
 import { EditTaskDialogComponent, EditTaskDialogData } from '../dialog/edit-task-dialog.component';
 
@@ -41,8 +44,10 @@ function normalize(text: string): string {
     MatButtonModule,
     MatInputModule,
     MatDividerModule,
-    MatTooltipModule
+    MatTooltipModule,
+    MatDatepickerModule
   ],
+  providers: [provideNativeDateAdapter()],
   templateUrl: './cards.component.html',
   styleUrl: './cards.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -74,14 +79,22 @@ export class CardsComponent {
       return terms.every(term => text.includes(term));
     });
   });
-  protected readonly pendingTasks = computed(() => this.visibleTasks().filter(task => !task.completed));
+  /** Pending tasks with the nearest deadline first. */
+  protected readonly pendingTasks = computed(() =>
+    this.visibleTasks()
+      .filter(task => !task.completed)
+      .sort(byDueDate)
+  );
   protected readonly completedTasks = computed(() => this.visibleTasks().filter(task => task.completed));
   protected readonly isSearching = computed(() => this.query().trim().length > 0);
 
   protected readonly newTaskForm = inject(NonNullableFormBuilder).group({
     title: ['', [Validators.required, Validators.maxLength(100)]],
-    description: ['', Validators.maxLength(400)]
+    description: ['', Validators.maxLength(400)],
+    dueDate: [null as Date | null]
   });
+
+  protected readonly dueInfo = dueInfo;
 
   constructor() {
     this.loadTasks();
@@ -115,7 +128,8 @@ export class CardsComponent {
 
     this.saving.set(true);
     const description = this.newTaskForm.controls.description.value.trim();
-    this.taskService.createTask({ title, description }).subscribe({
+    const dueDate = toIsoDate(this.newTaskForm.controls.dueDate.value);
+    this.taskService.createTask({ title, description, dueDate }).subscribe({
       next: created => {
         this.tasks.update(tasks => [created, ...tasks]);
         this.newTaskForm.reset();

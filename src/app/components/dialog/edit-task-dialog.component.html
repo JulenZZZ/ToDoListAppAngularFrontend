@@ -15,6 +15,22 @@
       <textarea matInput rows="4" formControlName="description" maxlength="400"></textarea>
     </mat-form-field>
 
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Due date</mat-label>
+      <input matInput [matDatepicker]="duePicker" formControlName="dueDate" placeholder="No due date" />
+      @if (editForm.controls.dueDate.value) {
+        <button matSuffix mat-icon-button type="button" aria-label="Remove due date"
+          (click)="editForm.controls.dueDate.setValue(null)">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+      <mat-datepicker-toggle matIconSuffix [for]="duePicker"></mat-datepicker-toggle>
+      <mat-datepicker #duePicker></mat-datepicker>
+      @if (editForm.controls.dueDate.hasError('matDatepickerParse')) {
+        <mat-error>Use a valid date.</mat-error>
+      }
+    </mat-form-field>
+
     <mat-checkbox formControlName="completed">
       <span class="ml-1">Completed</span>
     </mat-checkbox>

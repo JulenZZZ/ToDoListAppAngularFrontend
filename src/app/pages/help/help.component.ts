@@ -43,6 +43,10 @@ export class HelpComponent {
       answer: 'Press the pencil on a task, change the title or description, tick "Completed" and save. Completed tasks move to the right column.'
     },
     {
+      question: 'How do I set a due date?',
+      answer: 'Pick a date in the "Due date" field when you add a task, or later in the edit dialog (the cross removes it). Pending tasks are sorted by due date, and overdue ones are marked in red. Analytics shows how many are overdue or due today.'
+    },
+    {
       question: 'How do I delete a task?',
       answer: 'Press the bin on the task. You have 5 seconds to press "Undo" in the message at the bottom to get it back.'
     },

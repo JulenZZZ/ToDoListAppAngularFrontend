@@ -62,7 +62,7 @@ dd {
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
   gap: 1rem;
 }
 
@@ -82,6 +82,15 @@ dd {
 
 .stat-label {
   color: var(--mat-sys-on-surface-variant);
+}
+
+.stat-alert {
+  background: var(--mat-sys-error-container);
+
+  .stat-value,
+  .stat-label {
+    color: var(--mat-sys-on-error-container);
+  }
 }
 
 mat-accordion {
