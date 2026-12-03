@@ -3,6 +3,12 @@
     <mat-card-title class="truncate-title" [matTooltip]="task.title">{{ task.title }}</mat-card-title>
     <mat-card-content>
       <p class="description">{{ task.description }}</p>
+      @if (dueInfo(task); as due) {
+        <span [class]="'due due-' + due.state">
+          <mat-icon aria-hidden="true">{{ due.state === 'overdue' ? 'event_busy' : 'event' }}</mat-icon>
+          {{ due.text }}
+        </span>
+      }
     </mat-card-content>
     <mat-card-actions align="end">
       <button mat-icon-button color="primary" (click)="openEditDialog(task)" [attr.aria-label]="'Edit ' + task.title">
@@ -84,6 +90,22 @@
   <mat-form-field appearance="outline" class="new-task-input">
     <mat-label>New Task Description</mat-label>
     <input matInput formControlName="description" maxlength="400" placeholder="Write task description..." />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="due-input">
+    <mat-label>Due date</mat-label>
+    <input matInput [matDatepicker]="newDuePicker" formControlName="dueDate" placeholder="Optional" />
+    @if (newTaskForm.controls.dueDate.value) {
+      <button matSuffix mat-icon-button type="button" aria-label="Clear due date"
+        (click)="newTaskForm.controls.dueDate.setValue(null)">
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+    <mat-datepicker-toggle matIconSuffix [for]="newDuePicker"></mat-datepicker-toggle>
+    <mat-datepicker #newDuePicker></mat-datepicker>
+    @if (newTaskForm.controls.dueDate.hasError('matDatepickerParse')) {
+      <mat-error>Use a valid date.</mat-error>
+    }
   </mat-form-field>
 
   <button mat-icon-button color="primary" type="submit" aria-label="Add task" [disabled]="newTaskForm.invalid || saving()">

@@ -4,7 +4,10 @@ import { MatSnackBar, MatSnackBarDismiss } from '@angular/material/snack-bar';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { of, Subject, throwError } from 'rxjs';
 import { TaskService } from '../../services/task.service';
-import { MOCK_TASKS } from '../../testing/mocks/task.mock';
+import { Task } from '../../models/task';
+import { toIsoDate } from '../../shared/due-date';
+import { MOCK_TASKS, mockTask } from '../../testing/mocks/task.mock';
+import { typeInto } from '../../testing/utils/test-bed-helpers';
 import { CardsComponent } from './cards.component';
 
 describe('CardsComponent', () => {
@@ -97,6 +100,57 @@ describe('CardsComponent', () => {
       fixture.destroy();
 
       expect(tasks.deleteTask).toHaveBeenCalledOnceWith(1);
+    });
+  });
+
+  describe('due dates', () => {
+    const daysFromToday = (days: number) => {
+      const date = new Date();
+      date.setDate(date.getDate() + days);
+      return toIsoDate(date);
+    };
+
+    function showTasks(list: Task[]): void {
+      tasks.getTasksByUser.and.returnValue(of(list));
+      fixture.componentInstance.loadTasks();
+      fixture.detectChanges();
+    }
+
+    it('sends the chosen due date when adding a task', () => {
+      tasks.createTask.and.callFake(body => of(mockTask({ id: 9, ...body })));
+
+      typeInto(page(), 'title', 'Renew passport');
+      typeInto(page(), 'dueDate', '12/24/2026');
+      fixture.detectChanges();
+      page().querySelector('form.fixed-input')!.dispatchEvent(new Event('submit'));
+      fixture.detectChanges();
+
+      expect(tasks.createTask).toHaveBeenCalledWith({ title: 'Renew passport', description: '', dueDate: '2026-12-24' });
+      expect(page().querySelector<HTMLInputElement>('[formcontrolname="dueDate"]')!.value).toBe('');
+    });
+
+    it('lists pending tasks by due date, without a date last', () => {
+      showTasks([
+        mockTask({ id: 1, title: 'No date' }),
+        mockTask({ id: 2, title: 'Next week', dueDate: daysFromToday(7) }),
+        mockTask({ id: 3, title: 'Tomorrow', dueDate: daysFromToday(1) })
+      ]);
+
+      expect(titles()).toEqual(['Tomorrow', 'Next week', 'No date']);
+    });
+
+    it('marks overdue pending tasks but not completed ones', () => {
+      showTasks([
+        mockTask({ id: 1, title: 'Late', dueDate: daysFromToday(-2) }),
+        mockTask({ id: 2, title: 'Done late', dueDate: daysFromToday(-2), completed: true }),
+        mockTask({ id: 3, title: 'Today', dueDate: daysFromToday(0) })
+      ]);
+
+      const chips = Array.from(page().querySelectorAll('.due')).map(chip => chip.className);
+      expect(page().querySelectorAll('.due-overdue').length).toBe(1);
+      expect(page().querySelector('.due-overdue')?.textContent).toContain('Overdue');
+      expect(page().querySelector('.due-today')?.textContent).toContain('Due today');
+      expect(chips.length).toBe(3);
     });
   });
 
