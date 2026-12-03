@@ -6,8 +6,33 @@
   flex: 1 1 auto;
 }
 .app-title {
-  font-weight: bold;
-  font-size: 20px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.narrow-only {
+  display: none !important;
+}
+
+@media (max-width: 599px) {
+  .wide-only {
+    display: none !important;
+  }
+
+  .narrow-only {
+    display: inline-flex !important;
+  }
+
+  mat-toolbar {
+    padding: 0 4px;
+    gap: 2px;
+  }
+
+  .app-title {
+    font-size: 1.1rem;
+  }
 }
 
 mat-toolbar { //Frosted Glass Effect

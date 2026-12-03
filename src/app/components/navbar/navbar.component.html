@@ -3,7 +3,7 @@
   <button mat-icon-button (click)="drawer.toggle()" [attr.aria-label]="t.openMenu">
     <mat-icon>menu</mat-icon>
   </button>
-  <span><a routerLink="/">{{ i18n.t().app.name }}</a></span>
+  <a class="app-title" routerLink="/">{{ i18n.t().app.name }}</a>
   <span class="example-spacer"></span>
 
   <button mat-icon-button [matMenuTriggerFor]="languageMenu" [attr.aria-label]="t.language" [matTooltip]="t.language">
@@ -44,8 +44,15 @@
       </button>
     </mat-menu>
   } @else {
-    <a mat-button routerLink="/login">{{ t.logIn }}</a>
-    <a mat-button routerLink="/register">{{ t.signUp }}</a>
+    <!-- Words on wide screens, icons on phones, where both words do not fit -->
+    <a mat-button class="wide-only" routerLink="/login">{{ t.logIn }}</a>
+    <a mat-button class="wide-only" routerLink="/register">{{ t.signUp }}</a>
+    <a mat-icon-button class="narrow-only" routerLink="/login" [attr.aria-label]="t.logIn" [matTooltip]="t.logIn">
+      <mat-icon>login</mat-icon>
+    </a>
+    <a mat-icon-button class="narrow-only" routerLink="/register" [attr.aria-label]="t.signUp" [matTooltip]="t.signUp">
+      <mat-icon>person_add</mat-icon>
+    </a>
   }
 </mat-toolbar>
 
