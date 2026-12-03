@@ -1,0 +1,17 @@
+.offline {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  color: var(--mat-sys-on-error-container);
+  background: var(--mat-sys-error-container);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  max-width: calc(100vw - 2rem);
+}

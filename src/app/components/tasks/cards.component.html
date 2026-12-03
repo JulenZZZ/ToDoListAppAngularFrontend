@@ -1,3 +1,4 @@
+@let t = i18n.t().tasks;
 <ng-template #taskCard let-task let-last="last">
   <mat-card class="task-card" [class.completed-card]="task.completed">
     <mat-card-title class="truncate-title" [matTooltip]="task.title">{{ task.title }}</mat-card-title>
@@ -11,10 +12,10 @@
       }
     </mat-card-content>
     <mat-card-actions align="end">
-      <button mat-icon-button color="primary" (click)="openEditDialog(task)" [attr.aria-label]="'Edit ' + task.title">
+      <button mat-icon-button color="primary" (click)="openEditDialog(task)" [attr.aria-label]="t.edit(task.title)">
         <mat-icon>edit</mat-icon>
       </button>
-      <button mat-icon-button color="warn" (click)="deleteTask(task)" [attr.aria-label]="'Delete ' + task.title">
+      <button mat-icon-button color="warn" (click)="deleteTask(task)" [attr.aria-label]="t.delete(task.title)">
         <mat-icon>delete</mat-icon>
       </button>
     </mat-card-actions>
@@ -27,7 +28,7 @@
 <div class="search-bar" role="search">
   <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-field">
     <mat-icon matPrefix>search</mat-icon>
-    <mat-label>Search tasks</mat-label>
+    <mat-label>{{ t.searchLabel }}</mat-label>
     <input
       #searchInput
       matInput
@@ -37,45 +38,74 @@
       (input)="query.set(searchInput.value)"
       aria-describedby="search-hint" />
     @if (isSearching()) {
-      <button matSuffix mat-icon-button type="button" aria-label="Clear search" (click)="clearSearch()">
+      <button matSuffix mat-icon-button type="button" [attr.aria-label]="t.clearSearch" (click)="clearSearch()">
         <mat-icon>close</mat-icon>
       </button>
     }
   </mat-form-field>
+  <mat-button-toggle-group
+    class="sort-toggle"
+    [value]="sortMode()"
+    (change)="setSortMode($event.value)"
+    [attr.aria-label]="t.sortBy"
+    [matTooltip]="sortMode() === 'custom' ? t.dragHint : t.reorderHint"
+    hideSingleSelectionIndicator>
+    <mat-button-toggle value="dueDate"><mat-icon>event</mat-icon> {{ t.sortDueDate }}</mat-button-toggle>
+    <mat-button-toggle value="custom"><mat-icon>drag_indicator</mat-icon> {{ t.sortCustom }}</mat-button-toggle>
+  </mat-button-toggle-group>
   <span id="search-hint" class="search-hint" aria-live="polite">
     @if (isSearching()) {
-      {{ visibleTasks().length }} of {{ tasks().length }} tasks
+      {{ t.matches(visibleTasks().length, tasks().length) }}
     } @else {
-      Press <kbd>/</kbd> to search
+      {{ t.searchHintBefore }} <kbd>/</kbd> {{ t.searchHintAfter }}
     }
   </span>
 </div>
 
 <div class="task-container">
-  <section class="task-column">
-    <h2><mat-icon>pending_actions</mat-icon> Pending Tasks</h2>
+  <section
+    class="task-column"
+    cdkDropList
+    id="pending-list"
+    [cdkDropListData]="pendingTasks()"
+    [cdkDropListConnectedTo]="['completed-list']"
+    [cdkDropListDisabled]="!canDrag()"
+    [cdkDropListSortingDisabled]="!canReorderPending()"
+    (cdkDropListDropped)="drop($event)">
+    <h2><mat-icon>pending_actions</mat-icon> {{ t.pending }}</h2>
     @for (task of pendingTasks(); track task.id; let last = $last) {
-      <ng-container *ngTemplateOutlet="taskCard; context: { $implicit: task, last }"></ng-container>
+      <div class="drag-item" cdkDrag [cdkDragData]="task" [cdkDragStartDelay]="{ touch: 250, mouse: 0 }">
+        <ng-container *ngTemplateOutlet="taskCard; context: { $implicit: task, last }"></ng-container>
+      </div>
     } @empty {
       <p class="empty">
         @if (loading()) {
-          Loading tasks…
+          {{ t.loading }}
         } @else if (isSearching()) {
-          No pending tasks match "{{ query() }}".
+          {{ t.noPendingMatch(query()) }}
         } @else {
-          No pending tasks. Add one below.
+          {{ t.noPending }}
         }
       </p>
     }
   </section>
 
-  <section class="task-column completed">
-    <h2><mat-icon>check_circle</mat-icon> Completed Tasks</h2>
+  <section
+    class="task-column completed"
+    cdkDropList
+    id="completed-list"
+    [cdkDropListData]="completedTasks()"
+    [cdkDropListConnectedTo]="['pending-list']"
+    [cdkDropListDisabled]="!canDrag()"
+    (cdkDropListDropped)="drop($event)">
+    <h2><mat-icon>check_circle</mat-icon> {{ t.completed }}</h2>
     @for (task of completedTasks(); track task.id; let last = $last) {
-      <ng-container *ngTemplateOutlet="taskCard; context: { $implicit: task, last }"></ng-container>
+      <div class="drag-item" cdkDrag [cdkDragData]="task" [cdkDragStartDelay]="{ touch: 250, mouse: 0 }">
+        <ng-container *ngTemplateOutlet="taskCard; context: { $implicit: task, last }"></ng-container>
+      </div>
     } @empty {
       @if (!loading()) {
-        <p class="empty">{{ isSearching() ? 'No completed tasks match "' + query() + '".' : 'No completed tasks yet.' }}</p>
+        <p class="empty">{{ isSearching() ? t.noCompletedMatch(query()) : t.noCompleted }}</p>
       }
     }
   </section>
@@ -83,20 +113,20 @@
 
 <form class="fixed-input" [formGroup]="newTaskForm" (ngSubmit)="createTask()">
   <mat-form-field appearance="outline" class="new-task-input">
-    <mat-label>New Task Title</mat-label>
-    <input matInput formControlName="title" maxlength="100" placeholder="Write task title..." />
+    <mat-label>{{ t.newTitle }}</mat-label>
+    <input matInput formControlName="title" maxlength="100" [placeholder]="t.newTitlePlaceholder" />
   </mat-form-field>
 
   <mat-form-field appearance="outline" class="new-task-input">
-    <mat-label>New Task Description</mat-label>
-    <input matInput formControlName="description" maxlength="400" placeholder="Write task description..." />
+    <mat-label>{{ t.newDescription }}</mat-label>
+    <input matInput formControlName="description" maxlength="400" [placeholder]="t.newDescriptionPlaceholder" />
   </mat-form-field>
 
   <mat-form-field appearance="outline" class="due-input">
-    <mat-label>Due date</mat-label>
-    <input matInput [matDatepicker]="newDuePicker" formControlName="dueDate" placeholder="Optional" />
+    <mat-label>{{ t.dueDate }}</mat-label>
+    <input matInput [matDatepicker]="newDuePicker" formControlName="dueDate" [placeholder]="t.optional" />
     @if (newTaskForm.controls.dueDate.value) {
-      <button matSuffix mat-icon-button type="button" aria-label="Clear due date"
+      <button matSuffix mat-icon-button type="button" [attr.aria-label]="t.clearDueDate"
         (click)="newTaskForm.controls.dueDate.setValue(null)">
         <mat-icon>close</mat-icon>
       </button>
@@ -104,11 +134,11 @@
     <mat-datepicker-toggle matIconSuffix [for]="newDuePicker"></mat-datepicker-toggle>
     <mat-datepicker #newDuePicker></mat-datepicker>
     @if (newTaskForm.controls.dueDate.hasError('matDatepickerParse')) {
-      <mat-error>Use a valid date.</mat-error>
+      <mat-error>{{ t.invalidDate }}</mat-error>
     }
   </mat-form-field>
 
-  <button mat-icon-button color="primary" type="submit" aria-label="Add task" [disabled]="newTaskForm.invalid || saving()">
+  <button mat-icon-button color="primary" type="submit" [attr.aria-label]="t.add" [disabled]="newTaskForm.invalid || saving()">
     <mat-icon>add_task</mat-icon>
   </button>
 </form>

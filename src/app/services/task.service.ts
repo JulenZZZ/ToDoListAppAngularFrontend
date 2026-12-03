@@ -27,6 +27,11 @@ export class TaskService {
     return this.http.put<Task>(`${this.apiUrl}/${id}`, changes);
   }
 
+  /** Saves the user's order: the ids of their tasks, first to last. */
+  reorderTasks(ids: number[]): Observable<void> {
+    return this.http.put<void>(`${this.apiUrl}/order`, ids);
+  }
+
   deleteTask(id: number): Observable<void> {
     return this.http.delete<unknown>(`${this.apiUrl}/${id}`).pipe(map(() => undefined));
   }

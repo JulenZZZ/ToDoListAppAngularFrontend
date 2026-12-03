@@ -20,4 +20,18 @@ describe('AppComponent', () => {
     expect(text).toContain('Log in');
     expect(text).toContain('Sign up');
   });
+
+  it('tells the user when the connection is lost and when it is back', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const banner = () => (fixture.nativeElement as HTMLElement).querySelector('.offline');
+
+    window.dispatchEvent(new Event('offline'));
+    fixture.detectChanges();
+    expect(banner()?.textContent).toContain('You are offline');
+
+    window.dispatchEvent(new Event('online'));
+    fixture.detectChanges();
+    expect(banner()).toBeNull();
+  });
 });

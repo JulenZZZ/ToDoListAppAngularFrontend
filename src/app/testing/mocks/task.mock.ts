@@ -8,6 +8,7 @@ export function mockTask(overrides: Partial<Task> = {}): Task {
     description: 'Semi-skimmed',
     completed: false,
     dueDate: null,
+    position: 0,
     userId: MOCK_USER.id,
     ...overrides
   };

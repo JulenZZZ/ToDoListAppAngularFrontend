@@ -7,6 +7,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../../services/auth.service';
+import { LanguageService } from '../../../services/language.service';
 import { errorMessage } from '../../../shared/http-error';
 
 @Component({
@@ -20,6 +21,7 @@ export class LoginComponent {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
+  protected readonly i18n = inject(LanguageService);
 
   protected readonly submitting = signal(false);
   protected readonly loginForm = inject(NonNullableFormBuilder).group({
@@ -38,14 +40,16 @@ export class LoginComponent {
       .pipe(finalize(() => this.submitting.set(false)))
       .subscribe({
         next: () => {
-          this.snackBar.open('Logged in successfully. Welcome back!', 'Close', { duration: 3000 });
+          const t = this.i18n.t();
+          this.snackBar.open(t.auth.loggedIn, t.app.close, { duration: 3000 });
           this.router.navigate(['/task']);
         },
         error: (error: unknown) => {
+          const t = this.i18n.t();
           const message = error instanceof HttpErrorResponse && error.status === 401
-            ? 'Incorrect email or password.'
-            : errorMessage(error, 'Could not log in. Please try again later.');
-          this.snackBar.open(message, 'Close', { duration: 5000 });
+            ? t.auth.wrongCredentials
+            : errorMessage(error, t.errors.logIn, t.errors.unreachable);
+          this.snackBar.open(message, t.app.close, { duration: 5000 });
         }
       });
   }

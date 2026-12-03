@@ -155,6 +155,48 @@
   }
 }
 
+.sort-toggle {
+  --mat-standard-button-toggle-height: 40px;
+  font-size: 0.85rem;
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+    vertical-align: middle;
+  }
+}
+
+// Drag and drop
+.drag-item {
+  cursor: grab;
+}
+
+.cdk-drag-preview {
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  cursor: grabbing;
+
+  mat-divider {
+    display: none;
+  }
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.35;
+}
+
+.cdk-drag-animating,
+.cdk-drop-list-dragging .drag-item:not(.cdk-drag-placeholder) {
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.cdk-drop-list-receiving {
+  outline: 2px dashed var(--mat-sys-primary);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
 .search-hint {
   font-size: 0.85rem;
   color: var(--mat-sys-on-surface-variant);
@@ -164,5 +206,45 @@
     border: 1px solid var(--mat-sys-outline-variant);
     border-radius: 4px;
     font-family: inherit;
+  }
+}
+
+// Phones: the columns stack and the new-task bar wraps into two rows
+@media (max-width: 720px) {
+  .task-container {
+    flex-direction: column;
+    height: auto;
+    gap: 1rem;
+    padding-bottom: 190px; // room for the bar at the bottom
+  }
+
+  .task-column {
+    max-width: 100%;
+    width: 100%;
+    overflow-y: visible;
+    padding-bottom: 0;
+  }
+
+  .completed {
+    border-left: none;
+    border-top: 2px dashed var(--mat-sys-outline-variant);
+    padding-left: 0;
+    padding-top: 1rem;
+  }
+
+  .fixed-input {
+    flex-wrap: wrap;
+    gap: 0 10px;
+    padding: 8px 12px 0;
+  }
+
+  .new-task-input:first-child {
+    flex: 1 1 100%;
+  }
+
+  .new-task-input,
+  .due-input {
+    flex: 1 1 40%;
+    min-width: 0;
   }
 }

@@ -1,1 +1,8 @@
 <app-navbar></app-navbar>
+
+@if (!online()) {
+  <div class="offline" role="status">
+    <mat-icon aria-hidden="true">cloud_off</mat-icon>
+    {{ i18n.t().app.offline }}
+  </div>
+}

@@ -4,10 +4,11 @@ import { EnvironmentProviders, Provider } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
+import { provideLocaleDateAdapter } from '../../shared/locale-date-adapter';
 
 /** Router, a fake HTTP backend and no-op animations: what most specs need. */
 export function provideTestApp(): (Provider | EnvironmentProviders)[] {
-  return [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), provideNoopAnimations()];
+  return [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), provideNoopAnimations(), provideLocaleDateAdapter()];
 }
 
 export function httpTesting(): HttpTestingController {

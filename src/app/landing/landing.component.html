@@ -1,13 +1,12 @@
+@let t = i18n.t().landing;
 <div class="hero" @fadeIn>
-  <h1>Your Free & Smart Task Manager</h1>
-  <p>
-    Organize your life effortlessly. Our free task manager helps you stay productive, focused and in control—anytime, anywhere.
-  </p>
-  <div class="btn1"><a mat-raised-button routerLink="/register">Get Started</a></div>
+  <h1>{{ t.heading }}</h1>
+  <p>{{ t.intro }}</p>
+  <div class="btn1"><a mat-raised-button routerLink="/register">{{ t.getStarted }}</a></div>
 </div>
 
 <div class="features">
-  @for (feature of features; track feature.title) {
+  @for (feature of features(); track feature.icon) {
     <div class="feature-card" @fadeIn>
       <mat-icon aria-hidden="true">{{ feature.icon }}</mat-icon>
       <h3>{{ feature.title }}</h3>
@@ -17,11 +16,11 @@
 </div>
 
 <div class="cta" @fadeIn>
-  <h2>Ready to get organized?</h2>
-  <p>Sign up now and start managing your tasks better, for free.</p>
-  <a mat-flat-button routerLink="/register">Get Started</a>
+  <h2>{{ t.ctaHeading }}</h2>
+  <p>{{ t.ctaText }}</p>
+  <a mat-flat-button routerLink="/register">{{ t.getStarted }}</a>
 </div>
 
 <footer>
-  &copy; 2026 ToDoListApp v2.0 by <a href="https://jzulaika.com" target="_blank" rel="noopener noreferrer">Julen Zulaika</a>.
+  &copy; 2026 ToDoListApp v2.0 {{ t.by }} <a href="https://jzulaika.com" target="_blank" rel="noopener noreferrer">Julen Zulaika</a>.
 </footer>

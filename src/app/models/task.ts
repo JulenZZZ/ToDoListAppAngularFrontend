@@ -5,6 +5,8 @@ export interface Task {
   completed: boolean;
   /** Calendar date "YYYY-MM-DD", or null when the task has no deadline. */
   dueDate: string | null;
+  /** Place in the user's own order, kept by the API. */
+  position: number;
   userId: string;
 }
 

@@ -1,25 +1,26 @@
-<h2 mat-dialog-title class="dialog-title">✏️ Edit Task</h2>
+@let t = i18n.t().editDialog;
+<h2 mat-dialog-title class="dialog-title">✏️ {{ t.title }}</h2>
 
 <mat-dialog-content>
   <form id="edit-task-form" [formGroup]="editForm" (ngSubmit)="onSubmit()" class="edit-form">
     <mat-form-field appearance="outline" class="full-width">
-      <mat-label>Title</mat-label>
+      <mat-label>{{ t.taskTitle }}</mat-label>
       <input matInput formControlName="title" maxlength="100" required />
       @if (editForm.controls.title.hasError('required')) {
-        <mat-error>Introduce a title.</mat-error>
+        <mat-error>{{ t.titleRequired }}</mat-error>
       }
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="full-width">
-      <mat-label>Description</mat-label>
+      <mat-label>{{ t.description }}</mat-label>
       <textarea matInput rows="4" formControlName="description" maxlength="400"></textarea>
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="full-width">
-      <mat-label>Due date</mat-label>
-      <input matInput [matDatepicker]="duePicker" formControlName="dueDate" placeholder="No due date" />
+      <mat-label>{{ i18n.t().tasks.dueDate }}</mat-label>
+      <input matInput [matDatepicker]="duePicker" formControlName="dueDate" [placeholder]="t.noDueDate" />
       @if (editForm.controls.dueDate.value) {
-        <button matSuffix mat-icon-button type="button" aria-label="Remove due date"
+        <button matSuffix mat-icon-button type="button" [attr.aria-label]="t.removeDueDate"
           (click)="editForm.controls.dueDate.setValue(null)">
           <mat-icon>close</mat-icon>
         </button>
@@ -27,20 +28,20 @@
       <mat-datepicker-toggle matIconSuffix [for]="duePicker"></mat-datepicker-toggle>
       <mat-datepicker #duePicker></mat-datepicker>
       @if (editForm.controls.dueDate.hasError('matDatepickerParse')) {
-        <mat-error>Use a valid date.</mat-error>
+        <mat-error>{{ i18n.t().tasks.invalidDate }}</mat-error>
       }
     </mat-form-field>
 
     <mat-checkbox formControlName="completed">
-      <span class="ml-1">Completed</span>
+      <span class="ml-1">{{ t.completed }}</span>
     </mat-checkbox>
   </form>
 </mat-dialog-content>
 
 <mat-dialog-actions align="end" class="dialog-actions">
-  <button mat-stroked-button type="button" mat-dialog-close>Cancel</button>
+  <button mat-stroked-button type="button" mat-dialog-close>{{ t.cancel }}</button>
   <button mat-flat-button type="submit" form="edit-task-form" [disabled]="editForm.invalid || saving()">
     <mat-icon>save</mat-icon>
-    {{ saving() ? 'Saving…' : 'Save' }}
+    {{ saving() ? t.saving : t.save }}
   </button>
 </mat-dialog-actions>

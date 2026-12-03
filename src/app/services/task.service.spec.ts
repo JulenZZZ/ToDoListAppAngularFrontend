@@ -33,6 +33,11 @@ describe('TaskService', () => {
     service.updateTask(7, { title: 'T', description: 'D', completed: true, dueDate: null }).subscribe();
     expect(http.expectOne(`${api}/7`).request.method).toBe('PUT');
 
+    service.reorderTasks([3, 1, 2]).subscribe();
+    const order = http.expectOne(`${api}/order`);
+    expect(order.request.method).toBe('PUT');
+    expect(order.request.body).toEqual([3, 1, 2]);
+
     service.deleteTask(7).subscribe();
     expect(http.expectOne(`${api}/7`).request.method).toBe('DELETE');
   });

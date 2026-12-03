@@ -1,3 +1,4 @@
+import { CdkDrag, CdkDragDrop, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -11,8 +12,8 @@ import {
 } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCardModule } from '@angular/material/card';
-import { provideNativeDateAdapter } from '@angular/material/core';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatDialog } from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider';
@@ -21,6 +22,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Task } from '../../models/task';
+import { LanguageService } from '../../services/language.service';
 import { TaskService } from '../../services/task.service';
 import { byDueDate, dueInfo, toIsoDate } from '../../shared/due-date';
 import { errorMessage } from '../../shared/http-error';
@@ -28,6 +30,18 @@ import { EditTaskDialogComponent, EditTaskDialogData } from '../dialog/edit-task
 
 /** How long the "Undo" button stays available after deleting a task. */
 export const UNDO_DELETE_MS = 5000;
+
+/** How the pending column is sorted: by due date, or in the order the user dragged the tasks into. */
+export type SortMode = 'dueDate' | 'custom';
+export const SORT_MODE_KEY = 'taskSort';
+
+function savedSortMode(): SortMode {
+  try {
+    return localStorage.getItem(SORT_MODE_KEY) === 'custom' ? 'custom' : 'dueDate';
+  } catch {
+    return 'dueDate';
+  }
+}
 
 /** Lower case and without accents, so "cafe" finds "Café". */
 function normalize(text: string): string {
@@ -45,9 +59,11 @@ function normalize(text: string): string {
     MatInputModule,
     MatDividerModule,
     MatTooltipModule,
-    MatDatepickerModule
+    MatDatepickerModule,
+    MatButtonToggleModule,
+    CdkDropList,
+    CdkDrag
   ],
-  providers: [provideNativeDateAdapter()],
   templateUrl: './cards.component.html',
   styleUrl: './cards.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -59,6 +75,7 @@ export class CardsComponent {
   private readonly taskService = inject(TaskService);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
+  protected readonly i18n = inject(LanguageService);
   private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
 
   /** Deleted tasks waiting for the undo time to pass before the API call. */
@@ -68,6 +85,7 @@ export class CardsComponent {
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
   protected readonly query = signal('');
+  protected readonly sortMode = signal<SortMode>(savedSortMode());
 
   protected readonly visibleTasks = computed(() => {
     const terms = normalize(this.query()).split(/\s+/).filter(Boolean);
@@ -79,14 +97,16 @@ export class CardsComponent {
       return terms.every(term => text.includes(term));
     });
   });
-  /** Pending tasks with the nearest deadline first. */
-  protected readonly pendingTasks = computed(() =>
-    this.visibleTasks()
-      .filter(task => !task.completed)
-      .sort(byDueDate)
-  );
+  /** Pending tasks with the nearest deadline first, or in the user's order. */
+  protected readonly pendingTasks = computed(() => {
+    const pending = this.visibleTasks().filter(task => !task.completed);
+    return this.sortMode() === 'dueDate' ? pending.sort(byDueDate) : pending;
+  });
   protected readonly completedTasks = computed(() => this.visibleTasks().filter(task => task.completed));
   protected readonly isSearching = computed(() => this.query().trim().length > 0);
+  /** A filtered list would give misleading positions, so dragging waits until the search is cleared. */
+  protected readonly canDrag = computed(() => !this.isSearching());
+  protected readonly canReorderPending = computed(() => this.canDrag() && this.sortMode() === 'custom');
 
   protected readonly newTaskForm = inject(NonNullableFormBuilder).group({
     title: ['', [Validators.required, Validators.maxLength(100)]],
@@ -94,7 +114,9 @@ export class CardsComponent {
     dueDate: [null as Date | null]
   });
 
-  protected readonly dueInfo = dueInfo;
+  protected dueInfo(task: Task) {
+    return dueInfo(task, new Date(), this.i18n.language());
+  }
 
   constructor() {
     this.loadTasks();
@@ -115,7 +137,7 @@ export class CardsComponent {
       },
       error: (error: unknown) => {
         this.loading.set(false);
-        this.notify(errorMessage(error, 'Could not load your tasks.'));
+        this.notify(this.i18n.t().errors.loadTasks, error);
       }
     });
   }
@@ -137,7 +159,7 @@ export class CardsComponent {
       },
       error: (error: unknown) => {
         this.saving.set(false);
-        this.notify(errorMessage(error, 'Could not create the task.'));
+        this.notify(this.i18n.t().errors.createTask, error);
       }
     });
   }
@@ -148,7 +170,8 @@ export class CardsComponent {
     this.tasks.update(tasks => tasks.filter(t => t.id !== task.id));
     this.pendingDeletes.set(task.id, task);
 
-    const ref = this.snackBar.open(`"${task.title}" deleted`, 'Undo', { duration: UNDO_DELETE_MS });
+    const t = this.i18n.t().tasks;
+    const ref = this.snackBar.open(t.deleted(task.title), t.undo, { duration: UNDO_DELETE_MS });
     ref.afterDismissed().subscribe(({ dismissedByAction }) => {
       if (!this.pendingDeletes.has(task.id)) {
         return;
@@ -176,6 +199,56 @@ export class CardsComponent {
       });
   }
 
+  setSortMode(mode: SortMode): void {
+    this.sortMode.set(mode);
+    try {
+      localStorage.setItem(SORT_MODE_KEY, mode);
+    } catch {
+      // Private mode: the choice lasts until the page is closed
+    }
+  }
+
+  /** Reorders a column, or completes / reopens a task dropped on the other column. */
+  drop(event: CdkDragDrop<Task[], Task[], Task>): void {
+    const task = event.item.data;
+    const toCompleted = event.container.id === 'completed-list';
+
+    if (event.previousContainer === event.container) {
+      if (event.previousIndex === event.currentIndex) {
+        return;
+      }
+      const column = this.inOrder(toCompleted);
+      moveItemInArray(column, event.previousIndex, event.currentIndex);
+      this.applyOrder(toCompleted ? [...this.inOrder(false), ...column] : [...column, ...this.inOrder(true)]);
+      return;
+    }
+
+    const previous = this.tasks();
+    const moved: Task = { ...task, completed: toCompleted };
+    const target = this.inOrder(toCompleted);
+    // Sorted by due date, the drop position means nothing: the task goes first in the user's order
+    const index = !toCompleted && this.sortMode() === 'dueDate' ? 0 : event.currentIndex;
+    target.splice(index, 0, moved);
+    const source = this.inOrder(!toCompleted).filter(t => t.id !== task.id);
+    this.tasks.set(toCompleted ? [...source, ...target] : [...target, ...source]);
+
+    const { title, description, dueDate } = task;
+    this.taskService.updateTask(task.id, { title, description, dueDate, completed: toCompleted }).subscribe({
+      next: updated => {
+        this.tasks.update(tasks => tasks.map(t => (t.id === updated.id ? { ...updated, position: t.position } : t)));
+        this.saveOrder(previous);
+        const t = this.i18n.t();
+        this.snackBar.open(toCompleted ? t.tasks.movedToCompleted(title) : t.tasks.movedToPending(title), t.app.close, {
+          duration: 2500
+        });
+      },
+      error: (error: unknown) => {
+        this.tasks.set(previous);
+        this.notify(this.i18n.t().errors.moveTask, error);
+      }
+    });
+  }
+
   clearSearch(): void {
     this.query.set('');
     this.searchInput()?.nativeElement.focus();
@@ -195,12 +268,33 @@ export class CardsComponent {
     }
   }
 
+  /** One column in the user's order (not sorted by due date). */
+  private inOrder(completed: boolean): Task[] {
+    return this.tasks().filter(task => task.completed === completed);
+  }
+
+  private applyOrder(order: Task[]): void {
+    const previous = this.tasks();
+    this.tasks.set(order);
+    this.saveOrder(previous);
+  }
+
+  /** Saves the current order; puts `previous` back if the server refuses it. */
+  private saveOrder(previous: Task[]): void {
+    this.taskService.reorderTasks(this.tasks().map(task => task.id)).subscribe({
+      error: (error: unknown) => {
+        this.tasks.set(previous);
+        this.notify(this.i18n.t().errors.saveOrder, error);
+      }
+    });
+  }
+
   private commitDelete(task: Task, index = 0): void {
     this.pendingDeletes.delete(task.id);
     this.taskService.deleteTask(task.id).subscribe({
       error: (error: unknown) => {
         this.restore(task, index);
-        this.notify(errorMessage(error, 'Could not delete the task.'));
+        this.notify(this.i18n.t().errors.deleteTask, error);
       }
     });
   }
@@ -216,7 +310,9 @@ export class CardsComponent {
     });
   }
 
-  private notify(message: string): void {
-    this.snackBar.open(message, 'Close', { duration: 5000 });
+  /** Shows an error, using the server's own message when it has one for the user. */
+  private notify(fallback: string, error: unknown): void {
+    const t = this.i18n.t();
+    this.snackBar.open(errorMessage(error, fallback, t.errors.unreachable), t.app.close, { duration: 5000 });
   }
 }

@@ -7,6 +7,7 @@ import { TaskService } from '../../services/task.service';
 import { mockTask } from '../../testing/mocks/task.mock';
 import { typeInto } from '../../testing/utils/test-bed-helpers';
 import { fromIsoDate } from '../../shared/due-date';
+import { provideLocaleDateAdapter } from '../../shared/locale-date-adapter';
 import { EditTaskDialogComponent } from './edit-task-dialog.component';
 
 describe('EditTaskDialogComponent', () => {
@@ -19,6 +20,7 @@ describe('EditTaskDialogComponent', () => {
       imports: [EditTaskDialogComponent],
       providers: [
         provideNoopAnimations(),
+        provideLocaleDateAdapter(),
         { provide: TaskService, useValue: tasks },
         { provide: MatDialogRef, useValue: jasmine.createSpyObj('MatDialogRef', ['close']) },
         { provide: MAT_DIALOG_DATA, useValue: { task: data } }
@@ -60,6 +62,7 @@ describe('EditTaskDialogComponent', () => {
       imports: [EditTaskDialogComponent],
       providers: [
         provideNoopAnimations(),
+        provideLocaleDateAdapter(),
         { provide: TaskService, useValue: tasks },
         { provide: MatDialogRef, useValue: dialogRef },
         { provide: MAT_DIALOG_DATA, useValue: { task } }

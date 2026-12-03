@@ -6,6 +6,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../../services/auth.service';
+import { LanguageService } from '../../../services/language.service';
 import { errorMessage } from '../../../shared/http-error';
 
 /** Same rules as the API (ASP.NET Identity defaults). */
@@ -22,6 +23,7 @@ export class RegisterComponent {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
+  protected readonly i18n = inject(LanguageService);
 
   protected readonly submitting = signal(false);
   protected readonly registerForm = inject(NonNullableFormBuilder).group({
@@ -42,11 +44,12 @@ export class RegisterComponent {
       .pipe(finalize(() => this.submitting.set(false)))
       .subscribe({
         next: () => {
-          this.snackBar.open('Account created. You can now log in.', 'Close', { duration: 4000 });
+          this.snackBar.open(this.i18n.t().auth.registered, this.i18n.t().app.close, { duration: 4000 });
           this.router.navigate(['/login']);
         },
         error: (error: unknown) => {
-          this.snackBar.open(errorMessage(error, 'Could not create the account. Please try again.'), 'Close', { duration: 6000 });
+          const t = this.i18n.t();
+          this.snackBar.open(errorMessage(error, t.errors.register, t.errors.unreachable), t.app.close, { duration: 6000 });
         }
       });
   }

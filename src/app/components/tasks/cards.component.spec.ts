@@ -6,9 +6,11 @@ import { of, Subject, throwError } from 'rxjs';
 import { TaskService } from '../../services/task.service';
 import { Task } from '../../models/task';
 import { toIsoDate } from '../../shared/due-date';
+import { provideLocaleDateAdapter } from '../../shared/locale-date-adapter';
 import { MOCK_TASKS, mockTask } from '../../testing/mocks/task.mock';
 import { typeInto } from '../../testing/utils/test-bed-helpers';
-import { CardsComponent } from './cards.component';
+import { CdkDragDrop } from '@angular/cdk/drag-drop';
+import { CardsComponent, SORT_MODE_KEY } from './cards.component';
 
 describe('CardsComponent', () => {
   let tasks: jasmine.SpyObj<TaskService>;
@@ -17,9 +19,12 @@ describe('CardsComponent', () => {
   let fixture: ComponentFixture<CardsComponent>;
 
   beforeEach(() => {
-    tasks = jasmine.createSpyObj<TaskService>('TaskService', ['getTasksByUser', 'deleteTask', 'createTask', 'updateTask']);
+    tasks = jasmine.createSpyObj<TaskService>('TaskService', ['getTasksByUser', 'deleteTask', 'createTask', 'updateTask', 'reorderTasks']);
     tasks.getTasksByUser.and.returnValue(of(MOCK_TASKS));
     tasks.deleteTask.and.returnValue(of(undefined));
+    tasks.reorderTasks.and.returnValue(of(undefined));
+    tasks.updateTask.and.callFake((id, changes) => of({ ...MOCK_TASKS.find(t => t.id === id)!, ...changes }));
+    localStorage.removeItem(SORT_MODE_KEY);
     snackBar = {
       open: jasmine.createSpy('open').and.callFake(() => {
         dismissed = new Subject<MatSnackBarDismiss>();
@@ -31,6 +36,7 @@ describe('CardsComponent', () => {
       imports: [CardsComponent],
       providers: [
         provideNoopAnimations(),
+        provideLocaleDateAdapter(),
         { provide: TaskService, useValue: tasks },
         { provide: MatSnackBar, useValue: snackBar }
       ]
@@ -151,6 +157,74 @@ describe('CardsComponent', () => {
       expect(page().querySelector('.due-overdue')?.textContent).toContain('Overdue');
       expect(page().querySelector('.due-today')?.textContent).toContain('Due today');
       expect(chips.length).toBe(3);
+    });
+  });
+
+  describe('drag and drop', () => {
+    const component = () => fixture.componentInstance as unknown as { drop(event: CdkDragDrop<Task[], Task[], Task>): void };
+    const list = (id: 'pending-list' | 'completed-list') => ({ id }) as never;
+
+    function dropTask(title: string, from: 'pending-list' | 'completed-list', to: typeof from, previousIndex: number, currentIndex: number): void {
+      const task = MOCK_TASKS.find(t => t.title === title)!;
+      component().drop({
+        item: { data: task },
+        previousContainer: list(from),
+        container: from === to ? list(from) : list(to),
+        previousIndex,
+        currentIndex
+      } as unknown as CdkDragDrop<Task[], Task[], Task>);
+      fixture.detectChanges();
+    }
+
+    function chooseMyOrder(): void {
+      page().querySelector<HTMLButtonElement>('mat-button-toggle[value="custom"] button')!.click();
+      fixture.detectChanges();
+    }
+
+    it('reorders pending tasks in "My order" and saves the order', () => {
+      chooseMyOrder();
+      // The same container object on both sides means a move inside the column
+      const pending = list('pending-list');
+      component().drop({
+        item: { data: MOCK_TASKS[1] }, previousContainer: pending, container: pending, previousIndex: 1, currentIndex: 0
+      } as unknown as CdkDragDrop<Task[], Task[], Task>);
+      fixture.detectChanges();
+
+      expect(titles()).toEqual(['Call the dentist', 'Buy milk', 'Pay rent']);
+      expect(tasks.reorderTasks).toHaveBeenCalledOnceWith([2, 1, 3]);
+      expect(localStorage.getItem(SORT_MODE_KEY)).toBe('custom');
+    });
+
+    it('only lets pending tasks be reordered in "My order", and nothing while searching', () => {
+      const pendingList = () => page().querySelector('#pending-list')!;
+      expect(fixture.componentInstance['canReorderPending']()).toBeFalse();
+
+      chooseMyOrder();
+      expect(fixture.componentInstance['canReorderPending']()).toBeTrue();
+
+      search('milk');
+      expect(pendingList().classList).toContain('cdk-drop-list-disabled');
+    });
+
+    it('completes a task dropped on the Completed column', () => {
+      dropTask('Buy milk', 'pending-list', 'completed-list', 0, 0);
+
+      expect(tasks.updateTask).toHaveBeenCalledOnceWith(1, {
+        title: 'Buy milk', description: 'Semi-skimmed', dueDate: null, completed: true
+      });
+      const completedTitles = Array.from(page().querySelectorAll('#completed-list mat-card-title')).map(e => e.textContent?.trim());
+      expect(completedTitles).toEqual(['Buy milk', 'Pay rent']);
+      expect(tasks.reorderTasks).toHaveBeenCalledOnceWith([2, 1, 3]);
+    });
+
+    it('puts the task back when the server refuses the move', () => {
+      tasks.updateTask.and.returnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+
+      dropTask('Pay rent', 'completed-list', 'pending-list', 0, 0);
+
+      expect(titles()).toEqual(['Buy milk', 'Call the dentist', 'Pay rent']);
+      expect(snackBar.open.calls.mostRecent().args[0]).toBe('Could not move the task.');
+      expect(tasks.reorderTasks).not.toHaveBeenCalled();
     });
   });
 

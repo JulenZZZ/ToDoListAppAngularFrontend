@@ -1,3 +1,4 @@
+import { Language, LOCALES, TRANSLATIONS } from '../i18n/translations';
 import { Task } from '../models/task';
 
 export type DueState = 'overdue' | 'today' | 'soon' | 'later';
@@ -31,9 +32,9 @@ export function daysUntil(iso: string, today = new Date()): number {
   return Math.round((due.getTime() - start.getTime()) / DAY_MS);
 }
 
-export function formatDueDate(iso: string, today = new Date()): string {
+export function formatDueDate(iso: string, today = new Date(), language: Language = 'en'): string {
   const date = fromIsoDate(iso)!;
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString(LOCALES[language], {
     weekday: Math.abs(daysUntil(iso, today)) < 7 ? 'short' : undefined,
     month: 'short',
     day: 'numeric',
@@ -42,25 +43,30 @@ export function formatDueDate(iso: string, today = new Date()): string {
 }
 
 /** How a task's due date reads on its card; completed tasks are never overdue. */
-export function dueInfo(task: Pick<Task, 'dueDate' | 'completed'>, today = new Date()): DueInfo | null {
+export function dueInfo(
+  task: Pick<Task, 'dueDate' | 'completed'>,
+  today = new Date(),
+  language: Language = 'en'
+): DueInfo | null {
   if (!task.dueDate) {
     return null;
   }
-  const date = formatDueDate(task.dueDate, today);
+  const t = TRANSLATIONS[language].due;
+  const date = formatDueDate(task.dueDate, today, language);
   if (task.completed) {
-    return { state: 'later', text: `Due ${date}` };
+    return { state: 'later', text: t.on(date) };
   }
   const days = daysUntil(task.dueDate, today);
   if (days < 0) {
-    return { state: 'overdue', text: `Overdue · ${date}` };
+    return { state: 'overdue', text: t.overdue(date) };
   }
   if (days === 0) {
-    return { state: 'today', text: 'Due today' };
+    return { state: 'today', text: t.today };
   }
   if (days === 1) {
-    return { state: 'soon', text: 'Due tomorrow' };
+    return { state: 'soon', text: t.tomorrow };
   }
-  return { state: days < 7 ? 'soon' : 'later', text: `Due ${date}` };
+  return { state: days < 7 ? 'soon' : 'later', text: t.on(date) };
 }
 
 /** Earliest due date first; tasks without one go last and keep their order. */

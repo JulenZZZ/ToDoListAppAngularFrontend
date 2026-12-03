@@ -13,7 +13,7 @@ describe('LandingComponent', () => {
     fixture.detectChanges();
     const page = fixture.nativeElement as HTMLElement;
 
-    expect(page.querySelectorAll('.feature-card').length).toBe(5);
+    expect(page.querySelectorAll('.feature-card').length).toBe(6);
     expect(page.querySelector('a[href="/register"]')).not.toBeNull();
   });
 });

@@ -1,35 +1,48 @@
+@let t = i18n.t().nav;
 <mat-toolbar class="mat-elevation-z8">
-  <button mat-icon-button (click)="drawer.toggle()" aria-label="Open menu">
+  <button mat-icon-button (click)="drawer.toggle()" [attr.aria-label]="t.openMenu">
     <mat-icon>menu</mat-icon>
   </button>
-  <span><a routerLink="/">To Do List App</a></span>
+  <span><a routerLink="/">{{ i18n.t().app.name }}</a></span>
   <span class="example-spacer"></span>
+
+  <button mat-icon-button [matMenuTriggerFor]="languageMenu" [attr.aria-label]="t.language" [matTooltip]="t.language">
+    <mat-icon>translate</mat-icon>
+  </button>
+  <mat-menu #languageMenu="matMenu">
+    @for (language of languages; track language.code) {
+      <button mat-menu-item (click)="i18n.setLanguage(language.code)" [attr.aria-current]="i18n.language() === language.code">
+        <mat-icon>{{ i18n.language() === language.code ? 'check' : '' }}</mat-icon>
+        <span [attr.lang]="language.code">{{ language.label }}</span>
+      </button>
+    }
+  </mat-menu>
 
   <button
     mat-icon-button
     (click)="theme.toggle()"
-    [attr.aria-label]="theme.darkMode() ? 'Switch to light mode' : 'Switch to dark mode'"
-    [matTooltip]="theme.darkMode() ? 'Light mode' : 'Dark mode'">
+    [attr.aria-label]="theme.darkMode() ? t.switchToLight : t.switchToDark"
+    [matTooltip]="theme.darkMode() ? t.lightMode : t.darkMode">
     <mat-icon>{{ theme.darkMode() ? 'light_mode' : 'dark_mode' }}</mat-icon>
   </button>
 
   @if (isLoggedIn()) {
-    <button mat-icon-button [matMenuTriggerFor]="profileMenu" aria-label="Account menu">
+    <button mat-icon-button [matMenuTriggerFor]="profileMenu" [attr.aria-label]="t.accountMenu">
       <mat-icon>account_circle</mat-icon>
     </button>
     <mat-menu #profileMenu="matMenu">
       <a mat-menu-item routerLink="/profile">
         <mat-icon>person</mat-icon>
-        <span>Profile</span>
+        <span>{{ t.profile }}</span>
       </a>
       <button mat-menu-item (click)="logout()">
         <mat-icon>logout</mat-icon>
-        <span>Log Out</span>
+        <span>{{ t.logOut }}</span>
       </button>
     </mat-menu>
   } @else {
-    <a mat-button routerLink="/login">Log in</a>
-    <a mat-button routerLink="/register">Sign up</a>
+    <a mat-button routerLink="/login">{{ t.logIn }}</a>
+    <a mat-button routerLink="/register">{{ t.signUp }}</a>
   }
 </mat-toolbar>
 
@@ -41,7 +54,7 @@
           <a mat-list-item [routerLink]="item.path" routerLinkActive="active-link" #rla="routerLinkActive"
              [activated]="rla.isActive" (click)="drawer.close()">
             <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
-            <span matListItemTitle>{{ item.label }}</span>
+            <span matListItemTitle>{{ t[item.label] }}</span>
           </a>
         }
       }
