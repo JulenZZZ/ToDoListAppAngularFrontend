@@ -3,9 +3,11 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../services/auth.service';
 import { LanguageService } from '../services/language.service';
 
-const FEATURE_ICONS = ['check_circle', 'speed', 'cloud_done', 'dark_mode', 'lock', 'install_mobile'];
+/** One per feature in the translations, in the same order. */
+const FEATURE_ICONS = ['check_circle', 'speed', 'event', 'cloud_done', 'lock', 'download', 'translate', 'dark_mode', 'install_mobile'];
 
 @Component({
   selector: 'app-landing',
@@ -24,6 +26,7 @@ const FEATURE_ICONS = ['check_circle', 'speed', 'cloud_done', 'dark_mode', 'lock
 })
 export class LandingComponent {
   protected readonly i18n = inject(LanguageService);
+  protected readonly loggedIn = inject(AuthService).isLoggedIn;
   protected readonly features = computed(() =>
     this.i18n.t().landing.features.map((feature, index) => ({ ...feature, icon: FEATURE_ICONS[index] }))
   );

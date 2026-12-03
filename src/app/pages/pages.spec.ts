@@ -2,7 +2,8 @@ import { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { environment } from '../../enviroments/enviroments.prod';
 import { MOCK_TASKS } from '../testing/mocks/task.mock';
-import { fakeToken, MOCK_USER } from '../testing/mocks/user.mock';
+import { MOCK_USER } from '../testing/mocks/user.mock';
+import { AuthService } from '../services/auth.service';
 import { httpTesting, provideTestApp } from '../testing/utils/test-bed-helpers';
 import { DARK_MODE_KEY } from '../services/theme.service';
 import { toIsoDate } from '../shared/due-date';
@@ -28,12 +29,39 @@ describe('pages', () => {
     document.documentElement.classList.remove('dark-mode');
   });
 
-  it('Profile shows the name and email of the logged-in user', () => {
-    localStorage.setItem('authToken', fakeToken(3600));
-    const text = render(ProfileComponent).textContent ?? '';
+  it('Profile shows the user, whether the email is verified, and offers export and deletion', () => {
+    TestBed.inject(AuthService).setUser(MOCK_USER);
+    const fixture = TestBed.createComponent(ProfileComponent);
+    fixture.detectChanges();
+    httpTesting().expectOne(`${environment.apiUrl}/api/auth/features`).flush({ email: true });
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
 
-    expect(text).toContain(MOCK_USER.name);
-    expect(text).toContain(MOCK_USER.email);
+    expect(page.querySelector<HTMLInputElement>('[formcontrolname="name"]')!.value).toBe(MOCK_USER.name);
+    expect(page.textContent).toContain(MOCK_USER.email);
+    expect(page.textContent).toContain('Not verified');
+    expect(page.textContent).toContain('Send verification email');
+    expect(page.textContent).toContain('Download my data');
+    expect(page.textContent).toContain('Delete account');
+  });
+
+  it('Profile saves a new name', () => {
+    TestBed.inject(AuthService).setUser(MOCK_USER);
+    const fixture = TestBed.createComponent(ProfileComponent);
+    fixture.detectChanges();
+    httpTesting().expectOne(`${environment.apiUrl}/api/auth/features`).flush({ email: false });
+    const page = fixture.nativeElement as HTMLElement;
+
+    const input = page.querySelector<HTMLInputElement>('[formcontrolname="name"]')!;
+    input.value = 'Julia';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    page.querySelector('form')!.dispatchEvent(new Event('submit'));
+
+    const req = httpTesting().expectOne(`${environment.apiUrl}/api/account/name`);
+    expect(req.request.body).toEqual({ name: 'Julia' });
+    req.flush({ ...MOCK_USER, name: 'Julia' });
+    expect(TestBed.inject(AuthService).user()?.name).toBe('Julia');
   });
 
   it('Analytics counts pending, completed, overdue and due-today tasks', () => {

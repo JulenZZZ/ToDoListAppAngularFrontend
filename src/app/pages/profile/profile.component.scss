@@ -1,0 +1,70 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.grow {
+  flex: 1;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  max-width: 360px;
+}
+
+.email {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.email-address {
+  overflow-wrap: anywhere;
+}
+
+.chip-ok {
+  --mdc-chip-elevated-selected-container-color: var(--mat-sys-primary-container);
+}
+
+.small {
+  font-size: 0.875rem;
+}
+
+.danger-zone {
+  margin-top: 2rem;
+  padding: 0 1rem 1rem;
+  border: 1px solid var(--mat-sys-error);
+  border-radius: 12px;
+
+  h2 {
+    color: var(--mat-sys-error);
+  }
+}
+
+.danger {
+  --mdc-outlined-button-label-text-color: var(--mat-sys-error);
+  --mdc-outlined-button-outline-color: var(--mat-sys-error);
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 2rem 0;
+}
+
+.footer-actions {
+  margin-top: 2rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

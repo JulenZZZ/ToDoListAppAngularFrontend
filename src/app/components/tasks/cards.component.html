@@ -1,7 +1,15 @@
 @let t = i18n.t().tasks;
 <ng-template #taskCard let-task let-last="last">
   <mat-card class="task-card" [class.completed-card]="task.completed">
-    <mat-card-title class="truncate-title" [matTooltip]="task.title">{{ task.title }}</mat-card-title>
+    <div class="card-header">
+      <mat-checkbox
+        [checked]="task.completed"
+        (change)="toggleCompleted(task)"
+        [aria-label]="task.completed ? t.markPending(task.title) : t.markDone(task.title)"
+        (mousedown)="$event.stopPropagation()"
+        (touchstart)="$event.stopPropagation()"></mat-checkbox>
+      <mat-card-title class="truncate-title" [matTooltip]="task.title">{{ task.title }}</mat-card-title>
+    </div>
     <mat-card-content>
       <p class="description">{{ task.description }}</p>
       @if (dueInfo(task); as due) {

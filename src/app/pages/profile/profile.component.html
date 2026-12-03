@@ -1,0 +1,84 @@
+@let t = i18n.t().profile;
+@let a = i18n.t().auth;
+<section class="page-card">
+  <h1><mat-icon aria-hidden="true">person</mat-icon> {{ t.title }}</h1>
+
+  @if (user(); as user) {
+    <h2>{{ t.account }}</h2>
+    <form class="row" [formGroup]="nameForm" (ngSubmit)="saveName()">
+      <mat-form-field appearance="outline" class="grow" subscriptSizing="dynamic">
+        <mat-label>{{ t.name }}</mat-label>
+        <input matInput formControlName="name" autocomplete="name" maxlength="50" required />
+      </mat-form-field>
+      <button mat-stroked-button type="submit" [disabled]="nameForm.invalid || !nameForm.dirty || busy() === 'name'">
+        {{ t.save }}
+      </button>
+    </form>
+
+    <div class="email">
+      <mat-icon aria-hidden="true">mail</mat-icon>
+      <span class="email-address">{{ user.email }}</span>
+      <mat-chip-set [attr.aria-label]="t.email">
+        @if (user.emailConfirmed) {
+          <mat-chip class="chip-ok" highlighted><mat-icon matChipAvatar>verified</mat-icon>{{ t.verified }}</mat-chip>
+        } @else {
+          <mat-chip><mat-icon matChipAvatar>error_outline</mat-icon>{{ t.notVerified }}</mat-chip>
+        }
+      </mat-chip-set>
+      @if (!user.emailConfirmed && features()?.email) {
+        <button mat-button type="button" (click)="sendVerification()" [disabled]="busy() === 'verification'">
+          {{ t.sendVerification }}
+        </button>
+      }
+    </div>
+    <p class="hint small">{{ t.sessionNote }}</p>
+
+    <h2>{{ t.password }}</h2>
+    <form class="stack" [formGroup]="passwordForm" (ngSubmit)="changePassword()">
+      <input type="email" class="visually-hidden" autocomplete="username" [value]="user.email" readonly tabindex="-1" aria-hidden="true" />
+      <mat-form-field appearance="outline">
+        <mat-label>{{ t.currentPassword }}</mat-label>
+        <input matInput type="password" formControlName="currentPassword" autocomplete="current-password" required />
+        @if (passwordForm.controls.currentPassword.hasError('wrong')) {
+          <mat-error>{{ i18n.t().deleteDialog.wrongPassword }}</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ t.newPassword }}</mat-label>
+        <input matInput type="password" formControlName="newPassword" autocomplete="new-password" required />
+        @if (passwordForm.controls.newPassword.hasError('minlength')) {
+          <mat-error>{{ a.passwordLength }}</mat-error>
+        } @else if (passwordForm.controls.newPassword.hasError('pattern')) {
+          <mat-error>{{ a.passwordPattern }}</mat-error>
+        }
+      </mat-form-field>
+      <div>
+        <button mat-stroked-button type="submit" [disabled]="busy() === 'password'">{{ t.changePassword }}</button>
+      </div>
+    </form>
+
+    <h2>{{ t.data }}</h2>
+    <p class="hint">{{ t.exportText }}</p>
+    <button mat-stroked-button type="button" (click)="exportData()" [disabled]="busy() === 'export'">
+      <mat-icon>download</mat-icon> {{ t.export }}
+    </button>
+
+    <div class="danger-zone">
+      <h2>{{ t.dangerTitle }}</h2>
+      <p class="hint">{{ t.deleteText }}</p>
+      <button mat-stroked-button type="button" class="danger" (click)="deleteAccount()">
+        <mat-icon>delete_forever</mat-icon> {{ t.delete }}
+      </button>
+    </div>
+  } @else {
+    <div class="loading" role="status">
+      <mat-spinner diameter="32" />
+      <span>{{ t.loading }}</span>
+    </div>
+  }
+
+  <div class="actions footer-actions">
+    <a mat-stroked-button routerLink="/settings"><mat-icon>settings</mat-icon> {{ t.settings }}</a>
+    <button mat-flat-button type="button" (click)="logout()"><mat-icon>logout</mat-icon> {{ t.logOut }}</button>
+  </div>
+</section>

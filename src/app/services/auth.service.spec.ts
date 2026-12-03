@@ -1,16 +1,17 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { environment } from '../../enviroments/enviroments.prod';
-import { fakeToken, MOCK_LOGIN, MOCK_REGISTER, MOCK_USER } from '../testing/mocks/user.mock';
-import { AuthService, isExpired } from './auth.service';
+import { MOCK_LOGIN, MOCK_REGISTER, MOCK_USER } from '../testing/mocks/user.mock';
+import { AuthService } from './auth.service';
 
 describe('AuthService', () => {
   const api = `${environment.apiUrl}/api/auth`;
   let http: HttpTestingController | undefined;
 
   function setup(): AuthService {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] });
     http = TestBed.inject(HttpTestingController);
     return TestBed.inject(AuthService);
   }
@@ -24,57 +25,94 @@ describe('AuthService', () => {
     localStorage.clear();
   });
 
-  it('stores the token after login and reports the user as logged in', () => {
+  it('starts a session after login, keeping only a hint (never a token) in storage', () => {
     const service = setup();
-    const token = fakeToken(3600);
 
     service.login(MOCK_LOGIN).subscribe();
     const req = http!.expectOne(`${api}/login`);
     expect(req.request.method).toBe('POST');
-    req.flush({ token });
+    req.flush(MOCK_USER);
 
-    expect(localStorage.getItem('authToken')).toBe(token);
     expect(service.isLoggedIn()).toBeTrue();
-    expect(service.getToken()).toBe(token);
+    expect(service.user()).toEqual(MOCK_USER);
+    expect(Object.keys(localStorage)).toEqual(['session']);
   });
 
-  it('reads the name and email from the token, accents included', () => {
-    localStorage.setItem('authToken', fakeToken(3600));
-    const service = setup();
-
-    expect(service.user()?.name).toBe(MOCK_USER.name);
-    expect(service.user()?.email).toBe(MOCK_USER.email);
-    expect(service.user()?.expiresAt?.getTime()).toBeGreaterThan(Date.now());
+  it('removes the token stored by older versions', () => {
+    localStorage.setItem('authToken', 'old.jwt.token');
+    setup();
+    expect(localStorage.getItem('authToken')).toBeNull();
   });
 
-  it('clears the token on logout', () => {
-    localStorage.setItem('authToken', fakeToken(3600));
+  it('remembers the session across reloads through the hint', () => {
+    localStorage.setItem('session', '1');
+    expect(setup().isLoggedIn()).toBeTrue();
+  });
+
+  it('logs out locally at once and asks the API to end the session', () => {
+    localStorage.setItem('session', '1');
     const service = setup();
 
     service.logout();
 
-    expect(localStorage.getItem('authToken')).toBeNull();
     expect(service.isLoggedIn()).toBeFalse();
+    expect(localStorage.getItem('session')).toBeNull();
+    http!.expectOne(`${api}/logout`).flush(null, { status: 204, statusText: 'No Content' });
   });
 
-  it('ignores and removes an expired stored token', () => {
-    localStorage.setItem('authToken', fakeToken(-60));
+  it('shares one refresh between concurrent callers', () => {
     const service = setup();
+    const results: string[] = [];
 
-    expect(service.isAuthenticated()).toBeFalse();
-    expect(localStorage.getItem('authToken')).toBeNull();
+    service.refresh().subscribe(user => results.push(user.name));
+    service.refresh().subscribe(user => results.push(user.name));
+    http!.expectOne(`${api}/refresh`).flush(MOCK_USER);
+
+    expect(results).toEqual([MOCK_USER.name, MOCK_USER.name]);
+    expect(service.isLoggedIn()).toBeTrue();
   });
 
-  it('posts the registration data', () => {
+  it('sends users on a private page to the login page when the session cannot be renewed', async () => {
+    localStorage.setItem('session', '1');
+    const service = setup();
+    const router = TestBed.inject(Router);
+    spyOnProperty(router, 'url').and.returnValue('/task');
+    const navigate = spyOn(router, 'navigate').and.resolveTo(true);
+
+    service.sessionExpired();
+
+    expect(service.isLoggedIn()).toBeFalse();
+    expect(navigate).toHaveBeenCalledWith(['/login'], { queryParams: { expired: 1 } });
+  });
+
+  it('leaves visitors of public pages where they are when the session ends', () => {
+    localStorage.setItem('session', '1');
+    const service = setup();
+    const router = TestBed.inject(Router);
+    spyOnProperty(router, 'url').and.returnValue('/help');
+    const navigate = spyOn(router, 'navigate');
+
+    service.sessionExpired();
+
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('posts the registration data and signs the new user in', () => {
     const service = setup();
     service.register(MOCK_REGISTER).subscribe();
     const req = http!.expectOne(`${api}/register`);
     expect(req.request.body).toEqual(MOCK_REGISTER);
-    req.flush({ message: 'ok' });
+    req.flush(MOCK_USER);
+    expect(service.isLoggedIn()).toBeTrue();
   });
 
-  it('treats unreadable tokens as expired', () => {
-    expect(isExpired('not-a-jwt')).toBeTrue();
-    expect(isExpired(fakeToken(3600))).toBeFalse();
+  it('assumes no email support when the server cannot be asked', () => {
+    const service = setup();
+    let email: boolean | undefined;
+
+    service.features().subscribe(features => (email = features.email));
+    http!.expectOne(`${api}/features`).flush('', { status: 500, statusText: 'Error' });
+
+    expect(email).toBeFalse();
   });
 });

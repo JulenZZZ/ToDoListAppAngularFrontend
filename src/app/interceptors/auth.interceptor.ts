@@ -1,29 +1,43 @@
-import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn, HttpRequest } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { Router } from '@angular/router';
-import { catchError, throwError } from 'rxjs';
+import { catchError, switchMap, throwError } from 'rxjs';
 import { environment } from '../../enviroments/enviroments.prod';
 import { AuthService } from '../services/auth.service';
+import { ServerStatusService } from '../services/server-status.service';
 
-/** Adds the token to requests for our API, never to other hosts, and logs out when it is rejected. */
+const API = `${environment.apiUrl}/api/`;
+const AUTH = `${API}auth/`;
+
+/**
+ * For requests to our API: watches for a slow (sleeping) server and, when the short-lived session cookie
+ * has expired, renews it once and repeats the request. If it cannot be renewed, the session is over.
+ * The cookies travel by themselves: the API is on the app's own origin.
+ */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  if (!req.url.startsWith(`${environment.apiUrl}/`)) {
+  if (!req.url.startsWith(API)) {
     return next(req);
   }
 
-  const authService = inject(AuthService);
-  const router = inject(Router);
-  const token = authService.getToken();
-  const request = token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
+  const auth = inject(AuthService);
+  const serverStatus = inject(ServerStatusService);
 
-  return next(request).pipe(
+  return serverStatus.track(next(req)).pipe(
     catchError((error: unknown) => {
-      // A 401 without a token is a failed login: the login page handles it.
-      if (token && error instanceof HttpErrorResponse && error.status === 401) {
-        authService.logout();
-        router.navigate(['/login']);
+      if (!(error instanceof HttpErrorResponse) || error.status !== 401 || !renewable(req)) {
+        return throwError(() => error);
       }
-      return throwError(() => error);
+      return auth.refresh().pipe(
+        catchError(() => {
+          auth.sessionExpired();
+          return throwError(() => error);
+        }),
+        switchMap(() => serverStatus.track(next(req)))
+      );
     })
   );
 };
+
+/** A 401 from login, register or refresh itself is an answer, not an expired session. */
+function renewable(req: HttpRequest<unknown>): boolean {
+  return !req.url.startsWith(AUTH) || req.url === `${AUTH}me`;
+}

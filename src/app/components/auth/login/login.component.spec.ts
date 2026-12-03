@@ -5,7 +5,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { AuthService } from '../../../services/auth.service';
-import { MOCK_LOGIN } from '../../../testing/mocks/user.mock';
+import { MOCK_LOGIN, MOCK_USER } from '../../../testing/mocks/user.mock';
 import { typeInto } from '../../../testing/utils/test-bed-helpers';
 import { LoginComponent } from './login.component';
 
@@ -41,7 +41,7 @@ describe('LoginComponent', () => {
   }
 
   it('shows a login message, not a registration one, and opens the tasks', () => {
-    auth.login.and.returnValue(of(undefined));
+    auth.login.and.returnValue(of(MOCK_USER));
     submit();
 
     expect(auth.login).toHaveBeenCalledWith(MOCK_LOGIN);
@@ -62,5 +62,25 @@ describe('LoginComponent', () => {
   it('does not call the API with an invalid form', () => {
     submit('not-an-email', '');
     expect(auth.login).not.toHaveBeenCalled();
+  });
+
+  it('explains a locked account', () => {
+    auth.login.and.returnValue(throwError(() => new HttpErrorResponse({ status: 429, error: { code: 'locked_out' } })));
+    submit();
+
+    expect(snackBar.open.calls.mostRecent().args[0]).toContain('locked for 5 minutes');
+  });
+
+  it('explains too many attempts from this address', () => {
+    auth.login.and.returnValue(throwError(() => new HttpErrorResponse({ status: 429, error: { code: 'too_many_requests' } })));
+    submit();
+
+    expect(snackBar.open.calls.mostRecent().args[0]).toContain('Wait a minute');
+  });
+
+  it('links to password recovery', () => {
+    const fixture = TestBed.createComponent(LoginComponent);
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('a[href="/forgot-password"]')).not.toBeNull();
   });
 });

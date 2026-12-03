@@ -1,97 +1,133 @@
 import { HttpClient } from '@angular/common/http';
-import { computed, inject, Injectable, signal } from '@angular/core';
-import { map, Observable, tap } from 'rxjs';
+import { inject, Injectable, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { catchError, finalize, map, Observable, of, shareReplay, tap } from 'rxjs';
 import { environment } from '../../enviroments/enviroments.prod';
-import { LoginRequest, LoginResponse, RegisterRequest, UserInfo } from '../models/auth';
+import { LoginRequest, RegisterRequest, ServerFeatures, UserInfo } from '../models/auth';
 
-const TOKEN_KEY = 'authToken';
+/**
+ * Only a hint that this browser has a session, so the app can open straight on the user's pages.
+ * The session itself lives in HttpOnly cookies that scripts cannot read; the API has the last word.
+ */
+const SESSION_HINT_KEY = 'session';
+/** Where the token was kept before the session moved to cookies. */
+const LEGACY_TOKEN_KEY = 'authToken';
+/** Pages that make no sense without a session. */
+const PRIVATE_PAGES = ['/task', '/profile', '/analytics'];
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
   private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
   private readonly apiUrl = `${environment.apiUrl}/api/auth`;
-  private readonly token = signal<string | null>(readStoredToken());
+  private readonly hasSession = signal(localStorage.getItem(SESSION_HINT_KEY) === '1');
+  private readonly currentUser = signal<UserInfo | null>(null);
+  private refreshing: Observable<UserInfo> | null = null;
+  private features$: Observable<ServerFeatures> | null = null;
 
-  /** True while a non-expired token is stored. */
-  readonly isLoggedIn = computed(() => this.token() !== null);
+  /** True while this browser has a session (it renews itself while in use). */
+  readonly isLoggedIn = this.hasSession.asReadonly();
+  /** Name, email and verification of the user, once loaded. */
+  readonly user = this.currentUser.asReadonly();
 
-  /** Name, email and expiry read from the token, or null when logged out. */
-  readonly user = computed<UserInfo | null>(() => {
-    const token = this.token();
-    const claims = token ? readClaims(token) : null;
-    if (!claims) {
-      return null;
-    }
-    return {
-      name: typeof claims['name'] === 'string' ? claims['name'] : '',
-      email: typeof claims['email'] === 'string' ? claims['email'] : '',
-      expiresAt: typeof claims['exp'] === 'number' ? new Date(claims['exp'] * 1000) : null
-    };
-  });
-
-  register(data: RegisterRequest): Observable<void> {
-    return this.http.post<unknown>(`${this.apiUrl}/register`, data).pipe(map(() => undefined));
+  constructor() {
+    localStorage.removeItem(LEGACY_TOKEN_KEY);
   }
 
-  login(data: LoginRequest): Observable<void> {
-    return this.http.post<LoginResponse>(`${this.apiUrl}/login`, data).pipe(
-      tap(({ token }) => {
-        localStorage.setItem(TOKEN_KEY, token);
-        this.token.set(token);
+  register(data: RegisterRequest): Observable<UserInfo> {
+    return this.http.post<UserInfo>(`${this.apiUrl}/register`, data).pipe(tap(user => this.startSession(user)));
+  }
+
+  login(data: LoginRequest): Observable<UserInfo> {
+    return this.http.post<UserInfo>(`${this.apiUrl}/login`, data).pipe(tap(user => this.startSession(user)));
+  }
+
+  /** Loads the user from the API (renewing the session first if needed). */
+  loadUser(): Observable<UserInfo> {
+    return this.http.get<UserInfo>(`${this.apiUrl}/me`).pipe(tap(user => this.currentUser.set(user)));
+  }
+
+  /** Updates the user after a change made elsewhere (profile). */
+  setUser(user: UserInfo): void {
+    this.currentUser.set(user);
+  }
+
+  /**
+   * Asks for new session cookies. Concurrent callers share one request, because each refresh token
+   * works only once.
+   */
+  refresh(): Observable<UserInfo> {
+    this.refreshing ??= this.http.post<UserInfo>(`${this.apiUrl}/refresh`, null).pipe(
+      tap(user => this.startSession(user)),
+      finalize(() => (this.refreshing = null)),
+      shareReplay({ bufferSize: 1, refCount: false })
+    );
+    return this.refreshing;
+  }
+
+  logout(): void {
+    // The API revokes the session and clears the cookies; locally it ends at once either way
+    this.http.post(`${this.apiUrl}/logout`, null).subscribe({ error: () => undefined });
+    this.endSession();
+  }
+
+  /** The session could not be renewed: forget it and, on a private page, go to the login page. */
+  sessionExpired(): void {
+    this.endSession();
+    const path = this.router.url.split(/[?#]/)[0];
+    if (PRIVATE_PAGES.some(page => path === page || path.startsWith(`${page}/`))) {
+      this.router.navigate(['/login'], { queryParams: { expired: 1 } });
+    }
+  }
+
+  /** Forgets the session in this browser, without calling the API (it is already gone there). */
+  endSession(): void {
+    localStorage.removeItem(SESSION_HINT_KEY);
+    this.hasSession.set(false);
+    this.currentUser.set(null);
+  }
+
+  isAuthenticated(): boolean {
+    return this.hasSession();
+  }
+
+  /** What the server supports, asked once. Assumes no email if the server cannot say. */
+  features(): Observable<ServerFeatures> {
+    this.features$ ??= this.http.get<ServerFeatures>(`${this.apiUrl}/features`).pipe(
+      catchError(() => {
+        this.features$ = null;
+        return of({ email: false });
+      }),
+      shareReplay(1)
+    );
+    return this.features$;
+  }
+
+  forgotPassword(email: string, language: string): Observable<void> {
+    return this.http.post(`${this.apiUrl}/forgot-password`, { email, language }).pipe(map(() => undefined));
+  }
+
+  resetPassword(userId: string, token: string, newPassword: string): Observable<void> {
+    return this.http.post(`${this.apiUrl}/reset-password`, { userId, token, newPassword }).pipe(map(() => undefined));
+  }
+
+  confirmEmail(userId: string, token: string): Observable<void> {
+    return this.http.post(`${this.apiUrl}/confirm-email`, { userId, token }).pipe(
+      tap(() => {
+        const user = this.currentUser();
+        if (user) {
+          this.currentUser.set({ ...user, emailConfirmed: true });
+        }
       }),
       map(() => undefined)
     );
   }
 
-  logout(): void {
-    localStorage.removeItem(TOKEN_KEY);
-    this.token.set(null);
+  private startSession(user: UserInfo): void {
+    localStorage.setItem(SESSION_HINT_KEY, '1');
+    this.hasSession.set(true);
+    this.currentUser.set(user);
   }
-
-  /** Returns the token, or null (and logs out) once it has expired. */
-  getToken(): string | null {
-    const token = this.token();
-    if (token && isExpired(token)) {
-      this.logout();
-      return null;
-    }
-    return token;
-  }
-
-  isAuthenticated(): boolean {
-    return this.getToken() !== null;
-  }
-}
-
-function readStoredToken(): string | null {
-  const token = localStorage.getItem(TOKEN_KEY);
-  if (token && isExpired(token)) {
-    localStorage.removeItem(TOKEN_KEY);
-    return null;
-  }
-  return token;
-}
-
-/** Decodes the token payload (not verified: the API does that). Null if unreadable. */
-function readClaims(token: string): Record<string, unknown> | null {
-  try {
-    const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-    const bytes = Uint8Array.from(atob(payload), char => char.charCodeAt(0));
-    const claims: unknown = JSON.parse(new TextDecoder().decode(bytes));
-    return claims && typeof claims === 'object' ? (claims as Record<string, unknown>) : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Reads the `exp` claim. A token that cannot be read counts as expired. */
-export function isExpired(token: string): boolean {
-  const claims = readClaims(token);
-  if (!claims) {
-    return true;
-  }
-  const exp = claims['exp'];
-  return typeof exp === 'number' && exp * 1000 <= Date.now();
 }

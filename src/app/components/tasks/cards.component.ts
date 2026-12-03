@@ -14,6 +14,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCardModule } from '@angular/material/card';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatDialog } from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider';
@@ -54,6 +55,7 @@ function normalize(text: string): string {
     NgTemplateOutlet,
     ReactiveFormsModule,
     MatCardModule,
+    MatCheckboxModule,
     MatIconModule,
     MatButtonModule,
     MatInputModule,
@@ -223,30 +225,13 @@ export class CardsComponent {
       return;
     }
 
-    const previous = this.tasks();
-    const moved: Task = { ...task, completed: toCompleted };
-    const target = this.inOrder(toCompleted);
     // Sorted by due date, the drop position means nothing: the task goes first in the user's order
-    const index = !toCompleted && this.sortMode() === 'dueDate' ? 0 : event.currentIndex;
-    target.splice(index, 0, moved);
-    const source = this.inOrder(!toCompleted).filter(t => t.id !== task.id);
-    this.tasks.set(toCompleted ? [...source, ...target] : [...target, ...source]);
+    this.move(task, toCompleted, !toCompleted && this.sortMode() === 'dueDate' ? 0 : event.currentIndex);
+  }
 
-    const { title, description, dueDate } = task;
-    this.taskService.updateTask(task.id, { title, description, dueDate, completed: toCompleted }).subscribe({
-      next: updated => {
-        this.tasks.update(tasks => tasks.map(t => (t.id === updated.id ? { ...updated, position: t.position } : t)));
-        this.saveOrder(previous);
-        const t = this.i18n.t();
-        this.snackBar.open(toCompleted ? t.tasks.movedToCompleted(title) : t.tasks.movedToPending(title), t.app.close, {
-          duration: 2500
-        });
-      },
-      error: (error: unknown) => {
-        this.tasks.set(previous);
-        this.notify(this.i18n.t().errors.moveTask, error);
-      }
-    });
+  /** The checkbox on each card: the keyboard-friendly way to complete or reopen a task. */
+  toggleCompleted(task: Task): void {
+    this.move(task, !task.completed, 0);
   }
 
   clearSearch(): void {
@@ -266,6 +251,32 @@ export class CardsComponent {
     } else if (event.key === 'Escape' && target === input && this.query()) {
       this.query.set('');
     }
+  }
+
+  /** Moves a task to the other column at `index`, saves it, and puts everything back if that fails. */
+  private move(task: Task, toCompleted: boolean, index: number): void {
+    const previous = this.tasks();
+    const moved: Task = { ...task, completed: toCompleted };
+    const target = this.inOrder(toCompleted);
+    target.splice(index, 0, moved);
+    const source = this.inOrder(!toCompleted).filter(t => t.id !== task.id);
+    this.tasks.set(toCompleted ? [...source, ...target] : [...target, ...source]);
+
+    const { title, description, dueDate } = task;
+    this.taskService.updateTask(task.id, { title, description, dueDate, completed: toCompleted }).subscribe({
+      next: updated => {
+        this.tasks.update(tasks => tasks.map(t => (t.id === updated.id ? { ...updated, position: t.position } : t)));
+        this.saveOrder(previous);
+        const t = this.i18n.t();
+        this.snackBar.open(toCompleted ? t.tasks.movedToCompleted(title) : t.tasks.movedToPending(title), t.app.close, {
+          duration: 2500
+        });
+      },
+      error: (error: unknown) => {
+        this.tasks.set(previous);
+        this.notify(this.i18n.t().errors.moveTask, error);
+      }
+    });
   }
 
   /** One column in the user's order (not sorted by due date). */

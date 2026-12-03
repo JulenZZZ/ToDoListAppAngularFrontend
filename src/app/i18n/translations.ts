@@ -8,6 +8,7 @@ const en = {
     offline: 'You are offline. Changes will fail until the connection is back.',
     updateReady: 'A new version of the app is ready.',
     reload: 'Reload',
+    slowServer: 'Waking up the server… The first request after a quiet period can take up to 45 seconds.',
     close: 'Close'
   },
   titles: {
@@ -18,7 +19,10 @@ const en = {
     profile: 'Profile',
     analytics: 'Analytics',
     settings: 'Settings',
-    help: 'Help'
+    help: 'Help',
+    forgotPassword: 'Forgot password',
+    resetPassword: 'New password',
+    verifyEmail: 'Verify email'
   },
   nav: {
     openMenu: 'Open menu',
@@ -46,7 +50,10 @@ const en = {
     moveTask: 'Could not move the task.',
     saveOrder: 'Could not save the new order.',
     logIn: 'Could not log in. Please try again later.',
-    register: 'Could not create the account. Please try again.'
+    register: 'Could not create the account. Please try again.',
+    tooManyAttempts: 'Too many attempts. Wait a minute and try again.',
+    lockedOut: 'Too many wrong passwords. The account is locked for 5 minutes.',
+    sessionExpired: 'Your session has ended. Log in again.'
   },
   landing: {
     heading: 'Your Free & Smart Task Manager',
@@ -58,11 +65,17 @@ const en = {
     features: [
       { title: '100% Free', description: 'No subscriptions, no ads. Manage your tasks without limits or fees.' },
       { title: 'Fast & Simple', description: 'Clean interface and intuitive design. Add, edit, or complete tasks in seconds.' },
+      { title: 'Due dates & your order', description: 'Set due dates, spot what is overdue at a glance and drag tasks into the order that suits you.' },
       { title: 'Cloud Synced', description: 'Your tasks are safe and accessible from any device, anytime.' },
+      { title: 'Secure', description: 'Sessions in secure cookies that renew themselves, accounts locked after repeated wrong passwords, and password recovery by email.' },
+      { title: 'Your data, your call', description: 'Download everything stored about you, or delete your account and tasks whenever you want.' },
+      { title: 'Three languages', description: 'Use it in English, Spanish or Polish. It follows your browser language by default.' },
       { title: 'Dark Mode', description: 'Enjoy a modern look with light or dark themes, your choice.' },
-      { title: 'Secure', description: 'Your data is protected with secure authentication and encrypted storage.' },
       { title: 'Installable', description: 'Install it on your phone or computer and open it even without a connection.' }
-    ]
+    ],
+    logIn: 'Log in',
+    openTasks: 'Open my tasks',
+    featuresHeading: 'Everything you need, nothing you don\'t'
   },
   auth: {
     loginTitle: 'Login',
@@ -86,7 +99,9 @@ const en = {
     logInLink: 'Log in',
     loggedIn: 'Logged in successfully. Welcome back!',
     wrongCredentials: 'Incorrect email or password.',
-    registered: 'Account created. You can now log in.'
+    registered: 'Account created. Welcome!',
+    forgotPassword: 'Forgot your password?',
+    registeredVerify: 'Account created. We have sent you an email to verify your address.'
   },
   tasks: {
     searchLabel: 'Search tasks',
@@ -121,7 +136,9 @@ const en = {
     dragHint: 'Drag tasks to reorder them or between columns to complete them.',
     reorderHint: 'Choose "My order" to reorder pending tasks.',
     movedToCompleted: (title: string) => `"${title}" completed`,
-    movedToPending: (title: string) => `"${title}" is pending again`
+    movedToPending: (title: string) => `"${title}" is pending again`,
+    markDone: (title: string) => `Mark ${title} as completed`,
+    markPending: (title: string) => `Mark ${title} as pending`
   },
   editDialog: {
     title: 'Edit Task',
@@ -143,12 +160,65 @@ const en = {
   },
   profile: {
     title: 'Profile',
+    loading: 'Loading your profile…',
+    account: 'Account',
     name: 'Name',
     email: 'Email',
-    sessionEnds: 'Session ends',
-    sessionNote: '(sessions last one hour)',
+    save: 'Save',
+    nameSaved: 'Name updated.',
+    verified: 'Verified',
+    notVerified: 'Not verified',
+    sendVerification: 'Send verification email',
+    verificationSent: 'Email sent. Check your inbox.',
+    password: 'Password',
+    currentPassword: 'Current password',
+    newPassword: 'New password',
+    changePassword: 'Change password',
+    passwordChanged: 'Password changed. Your other devices have been logged out.',
+    sessionNote: 'Your session renews itself while you use the app and ends after 14 days without use.',
+    data: 'Your data',
+    exportText: 'Download everything stored about you (account and tasks) as a JSON file.',
+    export: 'Download my data',
+    dangerTitle: 'Delete account',
+    deleteText: 'Deletes your account and all your tasks for good.',
+    delete: 'Delete account',
+    saveError: 'Could not save the changes.',
+    exportError: 'Could not download your data.',
     settings: 'Settings',
     logOut: 'Log out'
+  },
+  recovery: {
+    forgotTitle: 'Reset your password',
+    forgotIntro: 'Enter your account email and we will send you a link to choose a new password.',
+    send: 'Send link',
+    sending: 'Sending…',
+    sent: 'If an account uses that email, a link is on its way. Check your inbox and spam folder; it is valid for 3 hours.',
+    unavailable: 'Password recovery by email is not available yet. Contact the author to recover your account.',
+    backToLogin: 'Back to log in',
+    resetTitle: 'Choose a new password',
+    newPassword: 'New password',
+    confirmPassword: 'Repeat the password',
+    mismatch: 'The passwords do not match.',
+    save: 'Save password',
+    saving: 'Saving…',
+    resetDone: 'Password changed. Log in with your new password.',
+    invalidLink: 'This link is invalid or has expired. Ask for a new one.',
+    requestNew: 'Ask for a new link',
+    verifyTitle: 'Verify your email',
+    verifying: 'Verifying your email…',
+    verified: 'Your email is verified. Thank you!',
+    goToTasks: 'Go to my tasks',
+    goHome: 'Go to the home page'
+  },
+  deleteDialog: {
+    title: 'Delete your account?',
+    text: 'Your account and all your tasks will be deleted permanently. Enter your password to confirm.',
+    password: 'Password',
+    cancel: 'Cancel',
+    confirm: 'Delete forever',
+    deleting: 'Deleting…',
+    wrongPassword: 'Incorrect password.',
+    deleted: 'Your account has been deleted.'
   },
   settings: {
     title: 'Settings',
@@ -208,7 +278,7 @@ const en = {
       },
       {
         question: 'Why was I logged out?',
-        answer: 'For security, a session lasts one hour. Log in again to continue; your tasks are saved.'
+        answer: 'Your session renews itself while you use the app. It ends when you log out, when your password changes, or after 14 days without using the app. Your tasks are saved.'
       },
       {
         question: 'What password can I use?',
@@ -217,6 +287,18 @@ const en = {
       {
         question: 'How do I change the language or switch to dark mode?',
         answer: 'Use the buttons in the top bar or the options in Settings. By default the app follows your browser language and system theme.'
+      },
+      {
+        question: 'I forgot my password. What do I do?',
+        answer: 'Press "Forgot your password?" on the login page and enter your email. You will get a link, valid for 3 hours, to choose a new one. After 5 wrong passwords in a row the account locks for 5 minutes.'
+      },
+      {
+        question: 'How do I download or delete my data?',
+        answer: 'Open Profile from the account menu. "Download my data" saves your account and tasks as a JSON file; "Delete account" removes everything after asking for your password.'
+      },
+      {
+        question: 'Why does the app sometimes take a while to start?',
+        answer: 'The server sleeps when nobody is using it. The first request after a quiet period can take up to 45 seconds while it wakes up; after that it answers quickly.'
       }
     ]
   }
@@ -230,6 +312,7 @@ const es: Translations = {
     offline: 'Sin conexión. Los cambios fallarán hasta que vuelva la conexión.',
     updateReady: 'Hay una nueva versión de la app.',
     reload: 'Recargar',
+    slowServer: 'Despertando el servidor… La primera petición tras un rato sin uso puede tardar hasta 45 segundos.',
     close: 'Cerrar'
   },
   titles: {
@@ -240,7 +323,10 @@ const es: Translations = {
     profile: 'Perfil',
     analytics: 'Estadísticas',
     settings: 'Ajustes',
-    help: 'Ayuda'
+    help: 'Ayuda',
+    forgotPassword: 'Recuperar contraseña',
+    resetPassword: 'Nueva contraseña',
+    verifyEmail: 'Verificar correo'
   },
   nav: {
     openMenu: 'Abrir menú',
@@ -268,7 +354,10 @@ const es: Translations = {
     moveTask: 'No se ha podido mover la tarea.',
     saveOrder: 'No se ha podido guardar el nuevo orden.',
     logIn: 'No se ha podido iniciar sesión. Inténtalo más tarde.',
-    register: 'No se ha podido crear la cuenta. Inténtalo de nuevo.'
+    register: 'No se ha podido crear la cuenta. Inténtalo de nuevo.',
+    tooManyAttempts: 'Demasiados intentos. Espera un minuto y vuelve a intentarlo.',
+    lockedOut: 'Demasiadas contraseñas incorrectas. La cuenta queda bloqueada 5 minutos.',
+    sessionExpired: 'Tu sesión ha terminado. Vuelve a iniciar sesión.'
   },
   landing: {
     heading: 'Tu gestor de tareas gratuito e inteligente',
@@ -280,11 +369,17 @@ const es: Translations = {
     features: [
       { title: '100 % gratis', description: 'Sin suscripciones ni anuncios. Gestiona tus tareas sin límites ni cuotas.' },
       { title: 'Rápido y sencillo', description: 'Interfaz limpia e intuitiva. Añade, edita o completa tareas en segundos.' },
+      { title: 'Fechas y tu orden', description: 'Pon fechas límite, ve de un vistazo lo vencido y arrastra las tareas al orden que prefieras.' },
       { title: 'En la nube', description: 'Tus tareas están seguras y disponibles desde cualquier dispositivo.' },
+      { title: 'Seguro', description: 'Sesiones en cookies seguras que se renuevan solas, bloqueo tras varias contraseñas incorrectas y recuperación de contraseña por correo.' },
+      { title: 'Tus datos, tu decisión', description: 'Descarga todo lo que guardamos sobre ti o borra tu cuenta y tus tareas cuando quieras.' },
+      { title: 'Tres idiomas', description: 'Úsala en inglés, español o polaco. Por defecto sigue el idioma de tu navegador.' },
       { title: 'Modo oscuro', description: 'Un aspecto moderno con tema claro u oscuro, como prefieras.' },
-      { title: 'Seguro', description: 'Tus datos están protegidos con autenticación segura y almacenamiento cifrado.' },
       { title: 'Instalable', description: 'Instálala en el móvil o el ordenador y ábrela incluso sin conexión.' }
-    ]
+    ],
+    logIn: 'Iniciar sesión',
+    openTasks: 'Abrir mis tareas',
+    featuresHeading: 'Todo lo que necesitas, nada que sobre'
   },
   auth: {
     loginTitle: 'Iniciar sesión',
@@ -308,7 +403,9 @@ const es: Translations = {
     logInLink: 'Inicia sesión',
     loggedIn: 'Sesión iniciada. ¡Bienvenido de nuevo!',
     wrongCredentials: 'Email o contraseña incorrectos.',
-    registered: 'Cuenta creada. Ya puedes iniciar sesión.'
+    registered: 'Cuenta creada. ¡Te damos la bienvenida!',
+    forgotPassword: '¿Has olvidado tu contraseña?',
+    registeredVerify: 'Cuenta creada. Te hemos enviado un correo para verificar tu dirección.'
   },
   tasks: {
     searchLabel: 'Buscar tareas',
@@ -343,7 +440,9 @@ const es: Translations = {
     dragHint: 'Arrastra las tareas para ordenarlas, o a la otra columna para completarlas.',
     reorderHint: 'Elige "Mi orden" para ordenar las tareas pendientes.',
     movedToCompleted: title => `"${title}" completada`,
-    movedToPending: title => `"${title}" vuelve a estar pendiente`
+    movedToPending: title => `"${title}" vuelve a estar pendiente`,
+    markDone: title => `Marcar ${title} como completada`,
+    markPending: title => `Marcar ${title} como pendiente`
   },
   editDialog: {
     title: 'Editar tarea',
@@ -365,12 +464,65 @@ const es: Translations = {
   },
   profile: {
     title: 'Perfil',
+    loading: 'Cargando tu perfil…',
+    account: 'Cuenta',
     name: 'Nombre',
-    email: 'Email',
-    sessionEnds: 'La sesión termina',
-    sessionNote: '(las sesiones duran una hora)',
+    email: 'Correo',
+    save: 'Guardar',
+    nameSaved: 'Nombre actualizado.',
+    verified: 'Verificado',
+    notVerified: 'Sin verificar',
+    sendVerification: 'Enviar correo de verificación',
+    verificationSent: 'Correo enviado. Mira tu bandeja de entrada.',
+    password: 'Contraseña',
+    currentPassword: 'Contraseña actual',
+    newPassword: 'Contraseña nueva',
+    changePassword: 'Cambiar contraseña',
+    passwordChanged: 'Contraseña cambiada. Se ha cerrado la sesión en tus otros dispositivos.',
+    sessionNote: 'Tu sesión se renueva sola mientras usas la app y termina tras 14 días sin usarla.',
+    data: 'Tus datos',
+    exportText: 'Descarga todo lo que guardamos sobre ti (cuenta y tareas) en un archivo JSON.',
+    export: 'Descargar mis datos',
+    dangerTitle: 'Borrar cuenta',
+    deleteText: 'Borra tu cuenta y todas tus tareas para siempre.',
+    delete: 'Borrar cuenta',
+    saveError: 'No se han podido guardar los cambios.',
+    exportError: 'No se han podido descargar tus datos.',
     settings: 'Ajustes',
     logOut: 'Cerrar sesión'
+  },
+  recovery: {
+    forgotTitle: 'Recupera tu contraseña',
+    forgotIntro: 'Escribe el correo de tu cuenta y te enviaremos un enlace para elegir una contraseña nueva.',
+    send: 'Enviar enlace',
+    sending: 'Enviando…',
+    sent: 'Si hay una cuenta con ese correo, el enlace va de camino. Mira tu bandeja de entrada y la carpeta de spam; vale durante 3 horas.',
+    unavailable: 'La recuperación de contraseña por correo aún no está disponible. Contacta con el autor para recuperar tu cuenta.',
+    backToLogin: 'Volver a iniciar sesión',
+    resetTitle: 'Elige una contraseña nueva',
+    newPassword: 'Contraseña nueva',
+    confirmPassword: 'Repite la contraseña',
+    mismatch: 'Las contraseñas no coinciden.',
+    save: 'Guardar contraseña',
+    saving: 'Guardando…',
+    resetDone: 'Contraseña cambiada. Inicia sesión con la nueva.',
+    invalidLink: 'Este enlace no es válido o ha caducado. Pide uno nuevo.',
+    requestNew: 'Pedir un enlace nuevo',
+    verifyTitle: 'Verifica tu correo',
+    verifying: 'Verificando tu correo…',
+    verified: 'Tu correo está verificado. ¡Gracias!',
+    goToTasks: 'Ir a mis tareas',
+    goHome: 'Ir al inicio'
+  },
+  deleteDialog: {
+    title: '¿Borrar tu cuenta?',
+    text: 'Tu cuenta y todas tus tareas se borrarán para siempre. Escribe tu contraseña para confirmar.',
+    password: 'Contraseña',
+    cancel: 'Cancelar',
+    confirm: 'Borrar para siempre',
+    deleting: 'Borrando…',
+    wrongPassword: 'Contraseña incorrecta.',
+    deleted: 'Tu cuenta se ha borrado.'
   },
   settings: {
     title: 'Ajustes',
@@ -430,7 +582,7 @@ const es: Translations = {
       },
       {
         question: '¿Por qué se ha cerrado mi sesión?',
-        answer: 'Por seguridad, una sesión dura una hora. Vuelve a iniciar sesión para continuar; tus tareas están guardadas.'
+        answer: 'Tu sesión se renueva sola mientras usas la app. Termina al cerrar sesión, al cambiar la contraseña o tras 14 días sin usarla. Tus tareas están guardadas.'
       },
       {
         question: '¿Qué contraseña puedo usar?',
@@ -439,6 +591,18 @@ const es: Translations = {
       {
         question: '¿Cómo cambio el idioma o activo el modo oscuro?',
         answer: 'Usa los botones de la barra superior o las opciones de Ajustes. Por defecto la app usa el idioma de tu navegador y el tema de tu sistema.'
+      },
+      {
+        question: 'He olvidado mi contraseña, ¿qué hago?',
+        answer: 'Pulsa "¿Has olvidado tu contraseña?" en la página de inicio de sesión y escribe tu correo. Recibirás un enlace, válido durante 3 horas, para elegir una nueva. Tras 5 contraseñas incorrectas seguidas la cuenta se bloquea 5 minutos.'
+      },
+      {
+        question: '¿Cómo descargo o borro mis datos?',
+        answer: 'Abre Perfil desde el menú de la cuenta. "Descargar mis datos" guarda tu cuenta y tus tareas en un archivo JSON; "Borrar cuenta" lo elimina todo tras pedirte la contraseña.'
+      },
+      {
+        question: '¿Por qué la app a veces tarda en arrancar?',
+        answer: 'El servidor se duerme cuando nadie lo usa. La primera petición tras un rato sin uso puede tardar hasta 45 segundos mientras despierta; después responde rápido.'
       }
     ]
   }
@@ -450,6 +614,7 @@ const pl: Translations = {
     offline: 'Brak połączenia. Zmiany nie zostaną zapisane, dopóki połączenie nie wróci.',
     updateReady: 'Dostępna jest nowa wersja aplikacji.',
     reload: 'Odśwież',
+    slowServer: 'Wybudzanie serwera… Pierwsze żądanie po dłuższej przerwie może potrwać do 45 sekund.',
     close: 'Zamknij'
   },
   titles: {
@@ -460,7 +625,10 @@ const pl: Translations = {
     profile: 'Profil',
     analytics: 'Statystyki',
     settings: 'Ustawienia',
-    help: 'Pomoc'
+    help: 'Pomoc',
+    forgotPassword: 'Odzyskiwanie hasła',
+    resetPassword: 'Nowe hasło',
+    verifyEmail: 'Potwierdzenie e-maila'
   },
   nav: {
     openMenu: 'Otwórz menu',
@@ -488,7 +656,10 @@ const pl: Translations = {
     moveTask: 'Nie udało się przenieść zadania.',
     saveOrder: 'Nie udało się zapisać nowej kolejności.',
     logIn: 'Nie udało się zalogować. Spróbuj ponownie później.',
-    register: 'Nie udało się utworzyć konta. Spróbuj ponownie.'
+    register: 'Nie udało się utworzyć konta. Spróbuj ponownie.',
+    tooManyAttempts: 'Zbyt wiele prób. Odczekaj minutę i spróbuj ponownie.',
+    lockedOut: 'Zbyt wiele błędnych haseł. Konto jest zablokowane na 5 minut.',
+    sessionExpired: 'Twoja sesja wygasła. Zaloguj się ponownie.'
   },
   landing: {
     heading: 'Twój darmowy i inteligentny menedżer zadań',
@@ -500,11 +671,17 @@ const pl: Translations = {
     features: [
       { title: '100% za darmo', description: 'Bez subskrypcji i reklam. Zarządzaj zadaniami bez limitów i opłat.' },
       { title: 'Szybko i prosto', description: 'Przejrzysty i intuicyjny interfejs. Dodawaj, edytuj i kończ zadania w kilka sekund.' },
+      { title: 'Terminy i własna kolejność', description: 'Ustawiaj terminy, od razu zobacz zaległe zadania i przeciągaj je w wygodnej kolejności.' },
       { title: 'W chmurze', description: 'Twoje zadania są bezpieczne i dostępne z każdego urządzenia.' },
+      { title: 'Bezpiecznie', description: 'Sesje w bezpiecznych ciasteczkach, które same się odnawiają, blokada konta po kilku błędnych hasłach i odzyskiwanie hasła e-mailem.' },
+      { title: 'Twoje dane, twoja decyzja', description: 'Pobierz wszystko, co o tobie przechowujemy, albo usuń konto i zadania, kiedy chcesz.' },
+      { title: 'Trzy języki', description: 'Po angielsku, hiszpańsku lub polsku. Domyślnie używa języka przeglądarki.' },
       { title: 'Tryb ciemny', description: 'Nowoczesny wygląd z jasnym lub ciemnym motywem, jak wolisz.' },
-      { title: 'Bezpiecznie', description: 'Twoje dane chroni bezpieczne uwierzytelnianie i szyfrowane przechowywanie.' },
       { title: 'Do zainstalowania', description: 'Zainstaluj ją na telefonie lub komputerze i otwieraj nawet bez internetu.' }
-    ]
+    ],
+    logIn: 'Zaloguj się',
+    openTasks: 'Otwórz moje zadania',
+    featuresHeading: 'Wszystko, czego potrzebujesz, nic ponadto'
   },
   auth: {
     loginTitle: 'Logowanie',
@@ -528,7 +705,9 @@ const pl: Translations = {
     logInLink: 'Zaloguj się',
     loggedIn: 'Zalogowano. Witaj ponownie!',
     wrongCredentials: 'Nieprawidłowy email lub hasło.',
-    registered: 'Konto utworzone. Możesz się teraz zalogować.'
+    registered: 'Konto utworzone. Witamy!',
+    forgotPassword: 'Nie pamiętasz hasła?',
+    registeredVerify: 'Konto utworzone. Wysłaliśmy e-mail, aby potwierdzić twój adres.'
   },
   tasks: {
     searchLabel: 'Szukaj zadań',
@@ -563,7 +742,9 @@ const pl: Translations = {
     dragHint: 'Przeciągaj zadania, aby zmienić kolejność, lub do drugiej kolumny, aby je ukończyć.',
     reorderHint: 'Wybierz "Mojej kolejności", aby ustawić zadania po swojemu.',
     movedToCompleted: title => `Ukończono "${title}"`,
-    movedToPending: title => `"${title}" znów do zrobienia`
+    movedToPending: title => `"${title}" znów do zrobienia`,
+    markDone: title => `Oznacz ${title} jako ukończone`,
+    markPending: title => `Oznacz ${title} jako do zrobienia`
   },
   editDialog: {
     title: 'Edytuj zadanie',
@@ -585,12 +766,65 @@ const pl: Translations = {
   },
   profile: {
     title: 'Profil',
+    loading: 'Wczytywanie profilu…',
+    account: 'Konto',
     name: 'Imię',
-    email: 'Email',
-    sessionEnds: 'Sesja kończy się',
-    sessionNote: '(sesja trwa godzinę)',
+    email: 'E-mail',
+    save: 'Zapisz',
+    nameSaved: 'Imię zaktualizowane.',
+    verified: 'Potwierdzony',
+    notVerified: 'Niepotwierdzony',
+    sendVerification: 'Wyślij e-mail weryfikacyjny',
+    verificationSent: 'E-mail wysłany. Sprawdź skrzynkę.',
+    password: 'Hasło',
+    currentPassword: 'Obecne hasło',
+    newPassword: 'Nowe hasło',
+    changePassword: 'Zmień hasło',
+    passwordChanged: 'Hasło zmienione. Inne urządzenia zostały wylogowane.',
+    sessionNote: 'Sesja odnawia się sama, gdy korzystasz z aplikacji, i kończy się po 14 dniach nieużywania.',
+    data: 'Twoje dane',
+    exportText: 'Pobierz wszystko, co o tobie przechowujemy (konto i zadania), jako plik JSON.',
+    export: 'Pobierz moje dane',
+    dangerTitle: 'Usuń konto',
+    deleteText: 'Trwale usuwa twoje konto i wszystkie zadania.',
+    delete: 'Usuń konto',
+    saveError: 'Nie udało się zapisać zmian.',
+    exportError: 'Nie udało się pobrać danych.',
     settings: 'Ustawienia',
     logOut: 'Wyloguj się'
+  },
+  recovery: {
+    forgotTitle: 'Zresetuj hasło',
+    forgotIntro: 'Podaj e-mail swojego konta, a wyślemy link do ustawienia nowego hasła.',
+    send: 'Wyślij link',
+    sending: 'Wysyłanie…',
+    sent: 'Jeśli istnieje konto z tym adresem, link jest już w drodze. Sprawdź skrzynkę i folder spam; link jest ważny 3 godziny.',
+    unavailable: 'Odzyskiwanie hasła przez e-mail nie jest jeszcze dostępne. Skontaktuj się z autorem, aby odzyskać konto.',
+    backToLogin: 'Wróć do logowania',
+    resetTitle: 'Ustaw nowe hasło',
+    newPassword: 'Nowe hasło',
+    confirmPassword: 'Powtórz hasło',
+    mismatch: 'Hasła nie są takie same.',
+    save: 'Zapisz hasło',
+    saving: 'Zapisywanie…',
+    resetDone: 'Hasło zmienione. Zaloguj się nowym hasłem.',
+    invalidLink: 'Ten link jest nieprawidłowy lub wygasł. Poproś o nowy.',
+    requestNew: 'Poproś o nowy link',
+    verifyTitle: 'Potwierdź e-mail',
+    verifying: 'Potwierdzanie adresu e-mail…',
+    verified: 'Twój e-mail jest potwierdzony. Dziękujemy!',
+    goToTasks: 'Przejdź do zadań',
+    goHome: 'Strona główna'
+  },
+  deleteDialog: {
+    title: 'Usunąć konto?',
+    text: 'Twoje konto i wszystkie zadania zostaną trwale usunięte. Wpisz hasło, aby potwierdzić.',
+    password: 'Hasło',
+    cancel: 'Anuluj',
+    confirm: 'Usuń na zawsze',
+    deleting: 'Usuwanie…',
+    wrongPassword: 'Nieprawidłowe hasło.',
+    deleted: 'Twoje konto zostało usunięte.'
   },
   settings: {
     title: 'Ustawienia',
@@ -650,7 +884,7 @@ const pl: Translations = {
       },
       {
         question: 'Dlaczego zostałem wylogowany?',
-        answer: 'Ze względów bezpieczeństwa sesja trwa godzinę. Zaloguj się ponownie, aby kontynuować; twoje zadania są zapisane.'
+        answer: 'Sesja odnawia się sama, gdy korzystasz z aplikacji. Kończy się po wylogowaniu, po zmianie hasła lub po 14 dniach nieużywania. Twoje zadania są zapisane.'
       },
       {
         question: 'Jakiego hasła mogę użyć?',
@@ -659,6 +893,18 @@ const pl: Translations = {
       {
         question: 'Jak zmienić język lub włączyć tryb ciemny?',
         answer: 'Użyj przycisków na górnym pasku lub opcji w Ustawieniach. Domyślnie aplikacja używa języka przeglądarki i motywu systemu.'
+      },
+      {
+        question: 'Nie pamiętam hasła. Co zrobić?',
+        answer: 'Na stronie logowania naciśnij "Nie pamiętasz hasła?" i podaj e-mail. Dostaniesz link ważny 3 godziny, aby ustawić nowe hasło. Po 5 błędnych hasłach z rzędu konto blokuje się na 5 minut.'
+      },
+      {
+        question: 'Jak pobrać lub usunąć moje dane?',
+        answer: 'Otwórz Profil z menu konta. "Pobierz moje dane" zapisuje konto i zadania jako plik JSON; "Usuń konto" usuwa wszystko po podaniu hasła.'
+      },
+      {
+        question: 'Dlaczego aplikacja czasem długo się uruchamia?',
+        answer: 'Serwer usypia, gdy nikt go nie używa. Pierwsze żądanie po przerwie może potrwać do 45 sekund, zanim się wybudzi; potem odpowiada szybko.'
       }
     ]
   }

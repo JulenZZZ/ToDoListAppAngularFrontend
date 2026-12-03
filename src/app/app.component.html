@@ -6,3 +6,13 @@
     {{ i18n.t().app.offline }}
   </div>
 }
+
+@if (serverStatus.slow() && online()) {
+  <div class="notice slow-server" role="status">
+    <div class="notice-text">
+      <mat-icon aria-hidden="true">hourglass_top</mat-icon>
+      <span>{{ i18n.t().app.slowServer }}</span>
+    </div>
+    <mat-progress-bar mode="indeterminate" />
+  </div>
+}

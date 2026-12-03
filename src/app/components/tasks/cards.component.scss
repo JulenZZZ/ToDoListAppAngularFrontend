@@ -57,8 +57,17 @@
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
   padding: 1rem;
 
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin: -0.5rem 0 0 -0.75rem;
+    min-width: 0;
+  }
+
   mat-card-title {
     font-weight: 600;
+    min-width: 0;
   }
 
   mat-card-actions {
@@ -76,6 +85,11 @@
 .completed-card {
   background-color: var(--mat-sys-surface-container-highest);
   opacity: 0.8;
+
+  mat-card-title {
+    text-decoration: line-through;
+    text-decoration-color: var(--mat-sys-outline);
+  }
 }
 
 .fixed-input {

@@ -4,17 +4,17 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../../services/auth.service';
 import { LanguageService } from '../../../services/language.service';
-import { errorMessage } from '../../../shared/http-error';
+import { errorMessage, tooManyMessage } from '../../../shared/http-error';
 
 @Component({
   selector: 'app-login',
   imports: [ReactiveFormsModule, MatInputModule, MatButtonModule, RouterLink],
   templateUrl: './login.component.html',
-  styleUrl: './login.component.scss',
+  styleUrl: '../auth-form.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class LoginComponent {
@@ -24,6 +24,8 @@ export class LoginComponent {
   protected readonly i18n = inject(LanguageService);
 
   protected readonly submitting = signal(false);
+  /** Arrived here because the session could not be renewed. */
+  protected readonly expired = inject(ActivatedRoute).snapshot.queryParamMap.has('expired');
   protected readonly loginForm = inject(NonNullableFormBuilder).group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required]
@@ -48,7 +50,7 @@ export class LoginComponent {
           const t = this.i18n.t();
           const message = error instanceof HttpErrorResponse && error.status === 401
             ? t.auth.wrongCredentials
-            : errorMessage(error, t.errors.logIn, t.errors.unreachable);
+            : tooManyMessage(error, t.errors) ?? errorMessage(error, t.errors.logIn, t.errors.unreachable);
           this.snackBar.open(message, t.app.close, { duration: 5000 });
         }
       });

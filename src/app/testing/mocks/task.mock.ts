@@ -1,5 +1,5 @@
 import { Task } from '../../models/task';
-import { MOCK_USER } from './user.mock';
+import { MOCK_USER_ID } from './user.mock';
 
 export function mockTask(overrides: Partial<Task> = {}): Task {
   return {
@@ -9,7 +9,7 @@ export function mockTask(overrides: Partial<Task> = {}): Task {
     completed: false,
     dueDate: null,
     position: 0,
-    userId: MOCK_USER.id,
+    userId: MOCK_USER_ID,
     ...overrides
   };
 }

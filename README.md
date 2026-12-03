@@ -12,6 +12,11 @@ ng serve
 
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
 
+The app calls the API on its own origin, under `/api`, so the session cookies (HttpOnly) are first-party:
+
+- In development, `ng serve` forwards `/api` to a local API at `https://localhost:7089` (`proxy.conf.json`). Run [ToDoListAppAPI](https://github.com/JulenZZZ/ToDoListAppAPI) with `dotnet run --launch-profile https`.
+- In production, Vercel forwards `/api` to the API on Azure (`vercel.json`), which also serves `index.html` for every other route.
+
 ## Code scaffolding
 
 Angular CLI includes powerful code scaffolding tools. To generate a new component, run:

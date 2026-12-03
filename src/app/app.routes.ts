@@ -21,6 +21,24 @@ export const routes: Routes = [
     loadComponent: () => import('./components/auth/register/register.component').then(m => m.RegisterComponent)
   },
   {
+    path: 'forgot-password',
+    title: 'forgotPassword',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./components/auth/forgot-password/forgot-password.component').then(m => m.ForgotPasswordComponent)
+  },
+  {
+    path: 'reset-password',
+    title: 'resetPassword',
+    loadComponent: () =>
+      import('./components/auth/reset-password/reset-password.component').then(m => m.ResetPasswordComponent)
+  },
+  {
+    path: 'verify-email',
+    title: 'verifyEmail',
+    loadComponent: () => import('./components/auth/verify-email/verify-email.component').then(m => m.VerifyEmailComponent)
+  },
+  {
     path: 'task',
     title: 'tasks',
     canActivate: [authGuard],

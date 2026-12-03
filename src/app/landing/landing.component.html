@@ -1,26 +1,38 @@
 @let t = i18n.t().landing;
-<div class="hero" @fadeIn>
+<section class="hero" @fadeIn>
   <h1>{{ t.heading }}</h1>
   <p>{{ t.intro }}</p>
-  <div class="btn1"><a mat-raised-button routerLink="/register">{{ t.getStarted }}</a></div>
-</div>
+  <div class="hero-actions">
+    @if (loggedIn()) {
+      <a mat-flat-button class="primary-cta" routerLink="/task"><mat-icon>table</mat-icon> {{ t.openTasks }}</a>
+    } @else {
+      <a mat-flat-button class="primary-cta" routerLink="/register">{{ t.getStarted }}</a>
+      <a mat-stroked-button class="secondary-cta" routerLink="/login">{{ t.logIn }}</a>
+    }
+  </div>
+</section>
 
-<div class="features">
-  @for (feature of features(); track feature.icon) {
-    <div class="feature-card" @fadeIn>
-      <mat-icon aria-hidden="true">{{ feature.icon }}</mat-icon>
-      <h3>{{ feature.title }}</h3>
-      <p>{{ feature.description }}</p>
-    </div>
-  }
-</div>
+<section class="features" aria-labelledby="features-heading">
+  <h2 id="features-heading">{{ t.featuresHeading }}</h2>
+  <div class="feature-grid">
+    @for (feature of features(); track feature.icon) {
+      <article class="feature-card" @fadeIn>
+        <span class="feature-icon"><mat-icon aria-hidden="true">{{ feature.icon }}</mat-icon></span>
+        <h3>{{ feature.title }}</h3>
+        <p>{{ feature.description }}</p>
+      </article>
+    }
+  </div>
+</section>
 
-<div class="cta" @fadeIn>
-  <h2>{{ t.ctaHeading }}</h2>
-  <p>{{ t.ctaText }}</p>
-  <a mat-flat-button routerLink="/register">{{ t.getStarted }}</a>
-</div>
+@if (!loggedIn()) {
+  <section class="cta" @fadeIn>
+    <h2>{{ t.ctaHeading }}</h2>
+    <p>{{ t.ctaText }}</p>
+    <a mat-flat-button routerLink="/register">{{ t.getStarted }}</a>
+  </section>
+}
 
 <footer>
-  &copy; 2026 ToDoListApp v2.0 {{ t.by }} <a href="https://jzulaika.com" target="_blank" rel="noopener noreferrer">Julen Zulaika</a>.
+  &copy; 2026 ToDoListApp {{ t.by }} <a href="https://jzulaika.com" target="_blank" rel="noopener noreferrer">Julen Zulaika</a>.
 </footer>

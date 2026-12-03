@@ -1,3 +1,5 @@
+import { Language } from '../i18n/translations';
+
 export interface LoginRequest {
   email: string;
   password: string;
@@ -5,14 +7,18 @@ export interface LoginRequest {
 
 export interface RegisterRequest extends LoginRequest {
   name: string;
+  /** Language of the verification email. */
+  language?: Language;
 }
 
-export interface LoginResponse {
-  token: string;
-}
-
+/** The signed-in user, as the API returns it. */
 export interface UserInfo {
   name: string;
   email: string;
-  expiresAt: Date | null;
+  emailConfirmed: boolean;
+}
+
+/** What the server can do: email is off until it has a sender configured. */
+export interface ServerFeatures {
+  email: boolean;
 }

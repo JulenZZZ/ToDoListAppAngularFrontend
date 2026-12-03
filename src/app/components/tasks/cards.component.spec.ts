@@ -228,6 +228,26 @@ describe('CardsComponent', () => {
     });
   });
 
+  describe('checkbox', () => {
+    it('completes a pending task from the keyboard-friendly checkbox', () => {
+      page().querySelector<HTMLInputElement>('input[aria-label="Mark Buy milk as completed"]')!.click();
+      fixture.detectChanges();
+
+      expect(tasks.updateTask).toHaveBeenCalledOnceWith(1, {
+        title: 'Buy milk', description: 'Semi-skimmed', dueDate: null, completed: true
+      });
+      const completedTitles = Array.from(page().querySelectorAll('#completed-list mat-card-title')).map(e => e.textContent?.trim());
+      expect(completedTitles[0]).toBe('Buy milk');
+    });
+
+    it('reopens a completed task', () => {
+      page().querySelector<HTMLInputElement>('input[aria-label="Mark Pay rent as pending"]')!.click();
+      fixture.detectChanges();
+
+      expect(tasks.updateTask.calls.mostRecent().args[1].completed).toBeFalse();
+    });
+  });
+
   describe('search', () => {
     it('filters by title and description, ignoring accents and capitals', () => {
       search('BEFORE');

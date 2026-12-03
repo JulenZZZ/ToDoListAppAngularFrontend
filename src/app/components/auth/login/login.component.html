@@ -2,6 +2,9 @@
 <div class="auth-container">
   <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form">
     <h2 class="title">{{ t.loginTitle }}</h2>
+    @if (expired) {
+      <p class="form-note" role="status">{{ i18n.t().errors.sessionExpired }}</p>
+    }
 
     <mat-form-field appearance="outline" class="full-width">
       <mat-label>{{ t.email }}</mat-label>
@@ -20,6 +23,7 @@
         <mat-error>{{ t.passwordRequired }}</mat-error>
       }
     </mat-form-field>
+    <a class="forgot" routerLink="/forgot-password">{{ t.forgotPassword }}</a>
 
     <div class="actions">
       <button mat-flat-button color="primary" type="submit" [disabled]="loginForm.invalid || submitting()">
