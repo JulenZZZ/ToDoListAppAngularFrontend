@@ -1,5 +1,26 @@
 @let t = i18n.t().editDialog;
-<h2 mat-dialog-title class="dialog-title">✏️ {{ t.title }}</h2>
+<header class="dialog-header">
+  <span class="header-icon" aria-hidden="true"><mat-icon>edit_note</mat-icon></span>
+  <div class="header-text">
+    <h2 id="edit-task-dialog-title" class="dialog-title">{{ t.title }}</h2>
+    <p class="subtitle" [title]="task.title">{{ task.title }}</p>
+    @if (task.completed) {
+      <span class="status status-done">
+        <mat-icon aria-hidden="true">check_circle</mat-icon>
+        {{ t.completed }}
+      </span>
+    } @else if (due()) {
+      @let info = due()!;
+      <span [class]="'status status-' + info.state">
+        <mat-icon aria-hidden="true">{{ info.state === 'overdue' ? 'event_busy' : 'event' }}</mat-icon>
+        {{ info.text }}
+      </span>
+    }
+  </div>
+  <button mat-icon-button type="button" class="close-button" mat-dialog-close [aria-label]="i18n.t().app.close">
+    <mat-icon>close</mat-icon>
+  </button>
+</header>
 
 <mat-dialog-content>
   <form id="edit-task-form" [formGroup]="editForm" (ngSubmit)="onSubmit()" class="edit-form">

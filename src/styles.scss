@@ -88,3 +88,8 @@ a:link, a:visited {
 mat-icon {
   flex-shrink: 0;
 }
+
+/* Dialogs that fill a phone screen have no rounded corners */
+.full-screen-dialog .mat-mdc-dialog-surface {
+  border-radius: 0;
+}

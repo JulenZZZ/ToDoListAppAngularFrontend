@@ -27,7 +27,12 @@ import { LanguageService } from '../../services/language.service';
 import { TaskService } from '../../services/task.service';
 import { byDueDate, dueInfo, toIsoDate } from '../../shared/due-date';
 import { errorMessage } from '../../shared/http-error';
-import { EditTaskDialogComponent, EditTaskDialogData } from '../dialog/edit-task-dialog.component';
+import {
+  EDIT_TASK_TITLE_ID,
+  EditTaskDialogComponent,
+  EditTaskDialogData,
+  editTaskDialogSize
+} from '../dialog/edit-task-dialog.component';
 
 /** How long the "Undo" button stays available after deleting a task. */
 export const UNDO_DELETE_MS = 5000;
@@ -190,7 +195,10 @@ export class CardsComponent {
   openEditDialog(task: Task): void {
     this.dialog
       .open<EditTaskDialogComponent, EditTaskDialogData, Task>(EditTaskDialogComponent, {
-        width: '400px',
+        ...editTaskDialogSize(),
+        ariaLabelledBy: EDIT_TASK_TITLE_ID,
+        // The title field, as before the close button came first in the dialog
+        autoFocus: 'input[formcontrolname="title"]',
         data: { task }
       })
       .afterClosed()

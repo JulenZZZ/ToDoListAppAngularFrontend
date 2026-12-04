@@ -5,11 +5,63 @@
 .spacer {
   flex: 1 1 auto;
 }
-.app-title {
+// Logo: a tonal mark and a two-weight wordmark, so it reads as a brand and not as a link
+.brand,
+.brand:link,
+.brand:visited {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
   min-width: 0;
+  margin-left: 0.25rem;
+  padding: 0.25rem 0.5rem 0.25rem 0.25rem;
+  border-radius: 12px;
+  color: var(--mat-sys-on-surface);
+  text-decoration: none;
+  outline-offset: 2px;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: var(--mat-sys-on-primary);
+  background: linear-gradient(135deg, var(--mat-sys-primary), var(--mat-sys-tertiary));
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--mat-sys-primary) 35%, transparent);
+  transition: transform 200ms ease;
+
+  mat-icon {
+    font-size: 22px;
+    width: 22px;
+    height: 22px;
+  }
+}
+
+.brand-name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-size: 1.25rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+
+  strong {
+    font-weight: 700;
+  }
+}
+
+.brand:hover .brand-mark,
+.brand:focus-visible .brand-mark {
+  transform: rotate(-8deg) scale(1.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-mark {
+    transition: none;
+  }
 }
 
 .narrow-only {
@@ -30,8 +82,45 @@
     gap: 2px;
   }
 
-  .app-title {
+  // Phones: the toolbar is full of buttons, so the name goes without the mark
+  .brand {
+    margin-left: 0;
+    padding: 0.25rem;
+  }
+
+  .brand-mark {
+    display: none;
+  }
+
+  .brand-name {
     font-size: 1.1rem;
+  }
+}
+
+// Very narrow phones: smaller icon buttons, so the name still fits
+@media (max-width: 379px) {
+  mat-toolbar {
+    --mat-icon-button-state-layer-size: 40px;
+    --mdc-icon-button-state-layer-size: 40px;
+  }
+
+  mat-toolbar .mat-mdc-icon-button {
+    width: 40px;
+    height: 40px;
+    padding: 8px;
+  }
+
+  .brand {
+    padding: 0.25rem 0.125rem;
+  }
+
+  .brand-name {
+    font-size: 1.05rem;
+  }
+
+  .demo-badge {
+    margin-right: 0;
+    padding: 0.1rem 0.45rem;
   }
 }
 

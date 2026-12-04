@@ -8,7 +8,7 @@ import { mockTask } from '../../testing/mocks/task.mock';
 import { typeInto } from '../../testing/utils/test-bed-helpers';
 import { fromIsoDate } from '../../shared/due-date';
 import { provideLocaleDateAdapter } from '../../shared/locale-date-adapter';
-import { EditTaskDialogComponent } from './edit-task-dialog.component';
+import { EditTaskDialogComponent, editTaskDialogSize } from './edit-task-dialog.component';
 
 describe('EditTaskDialogComponent', () => {
   const task: Task = mockTask({ id: 3, title: 'Old', description: 'Desc' });
@@ -30,6 +30,31 @@ describe('EditTaskDialogComponent', () => {
     fixture.detectChanges();
     return { tasks, fixture, page: fixture.nativeElement as HTMLElement };
   }
+
+  it('names the task in the header, with its due date or that it is done', () => {
+    const overdue = setUp(mockTask({ id: 5, title: 'Pay rent', dueDate: '2000-01-01' })).page;
+    expect(overdue.querySelector('.subtitle')?.textContent?.trim()).toBe('Pay rent');
+    expect(overdue.querySelector('.status-overdue')).not.toBeNull();
+    TestBed.resetTestingModule();
+
+    const done = setUp(mockTask({ id: 6, completed: true, dueDate: '2000-01-01' })).page;
+    expect(done.querySelector('.status-done')?.textContent).toContain('Completed');
+    expect(done.querySelector('.status-overdue')).toBeNull();
+    TestBed.resetTestingModule();
+
+    const noDate = setUp(mockTask({ id: 7, dueDate: null })).page;
+    expect(noDate.querySelector('.status')).toBeNull();
+  });
+
+  it('has a close button with an accessible name', () => {
+    const { page } = setUp(task);
+    expect(page.querySelector('.close-button')?.getAttribute('aria-label')).toBe('Close');
+  });
+
+  it('fills the screen on phones and keeps a fixed width elsewhere', () => {
+    expect(editTaskDialogSize(true)).toEqual(jasmine.objectContaining({ width: '100vw', panelClass: 'full-screen-dialog' }));
+    expect(editTaskDialogSize(false)).toEqual(jasmine.objectContaining({ width: '480px' }));
+  });
 
   it('shows the current due date and saves a new one as YYYY-MM-DD', () => {
     const { tasks, fixture, page } = setUp(mockTask({ id: 4, dueDate: '2026-12-05' }));

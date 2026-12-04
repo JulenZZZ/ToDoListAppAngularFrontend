@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -11,11 +11,21 @@ import { finalize } from 'rxjs';
 import { Task } from '../../models/task';
 import { LanguageService } from '../../services/language.service';
 import { TaskService } from '../../services/task.service';
-import { fromIsoDate, toIsoDate } from '../../shared/due-date';
+import { dueInfo, fromIsoDate, toIsoDate } from '../../shared/due-date';
 import { errorMessage } from '../../shared/http-error';
 
 export interface EditTaskDialogData {
   task: Task;
+}
+
+/** Id of the dialog's heading, for the dialog's aria-labelledby. */
+export const EDIT_TASK_TITLE_ID = 'edit-task-dialog-title';
+
+/** On phones the dialog fills the screen, so the keyboard does not cover the fields. */
+export function editTaskDialogSize(phone = matchMedia('(max-width: 599px)').matches) {
+  return phone
+    ? { width: '100vw', maxWidth: '100vw', height: '100dvh', maxHeight: '100dvh', panelClass: 'full-screen-dialog' }
+    : { width: '480px', maxWidth: 'calc(100vw - 32px)' };
 }
 
 @Component({
@@ -30,7 +40,9 @@ export class EditTaskDialogComponent {
   private readonly snackBar = inject(MatSnackBar);
   protected readonly i18n = inject(LanguageService);
   private readonly dialogRef = inject<MatDialogRef<EditTaskDialogComponent, Task>>(MatDialogRef);
-  private readonly task = inject<EditTaskDialogData>(MAT_DIALOG_DATA).task;
+  protected readonly task = inject<EditTaskDialogData>(MAT_DIALOG_DATA).task;
+  /** The task's due date as its card shows it. */
+  protected readonly due = computed(() => dueInfo(this.task, new Date(), this.i18n.language()));
 
   protected readonly saving = signal(false);
   protected readonly editForm = inject(NonNullableFormBuilder).group({
