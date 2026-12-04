@@ -65,7 +65,7 @@
     @if (isSearching()) {
       {{ t.matches(visibleTasks().length, tasks().length) }}
     } @else {
-      {{ t.searchHintBefore }} <kbd>/</kbd> {{ t.searchHintAfter }}
+      <span class="key-hint">{{ t.searchHintBefore }} <kbd>/</kbd> {{ t.searchHintAfter }}</span>
     }
   </span>
 </div>

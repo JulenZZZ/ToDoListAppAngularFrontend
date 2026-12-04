@@ -7,6 +7,13 @@
   background: var(--background-color);
 }
 
+// Phones: the toolbar is 56px high there
+@media (max-width: 599px) {
+  .auth-container {
+    min-height: calc(100dvh - 56px);
+  }
+}
+
 .auth-form {
   width: 100%;
   max-width: 380px;

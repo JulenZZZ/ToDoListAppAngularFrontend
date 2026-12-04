@@ -223,6 +223,13 @@
   }
 }
 
+// A keyboard shortcut means nothing on a touch screen
+@media (hover: none) and (pointer: coarse) {
+  .key-hint {
+    display: none;
+  }
+}
+
 // Phones: the columns stack and the new-task bar wraps into two rows
 @media (max-width: 720px) {
   .task-container {

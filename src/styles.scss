@@ -41,6 +41,7 @@ body {
 
 /* Space for the fixed toolbar */
 body, app-root {
+  box-sizing: border-box; /* the padding counts inside 100vh, so short pages don't scroll */
   min-height: 100vh;
   padding-top: 64px;
 }
@@ -81,4 +82,9 @@ a:link, a:visited {
   padding: 0.6rem 2rem;
   font-weight: 600;
   border-radius: 8px;
+}
+
+/* Icons next to text keep their size when the line is narrow */
+mat-icon {
+  flex-shrink: 0;
 }
