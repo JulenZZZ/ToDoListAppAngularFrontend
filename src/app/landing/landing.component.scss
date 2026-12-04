@@ -74,6 +74,13 @@
   gap: 1.25rem;
 }
 
+// Wide screens: three columns, so the nine features make full rows (four would leave one alone)
+@media (min-width: 900px) {
+  .feature-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
 .feature-card {
   padding: 1.5rem;
   border-radius: 16px;
