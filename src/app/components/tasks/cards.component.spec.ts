@@ -3,10 +3,12 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatSnackBar, MatSnackBarDismiss } from '@angular/material/snack-bar';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { of, Subject, throwError } from 'rxjs';
+import { LabelService } from '../../services/label.service';
 import { TaskService } from '../../services/task.service';
 import { Task } from '../../models/task';
 import { toIsoDate } from '../../shared/due-date';
 import { provideLocaleDateAdapter } from '../../shared/locale-date-adapter';
+import { mockLabelService } from '../../testing/mocks/label.mock';
 import { MOCK_TASKS, mockTask } from '../../testing/mocks/task.mock';
 import { typeInto } from '../../testing/utils/test-bed-helpers';
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
@@ -38,6 +40,7 @@ describe('CardsComponent', () => {
         provideNoopAnimations(),
         provideLocaleDateAdapter(),
         { provide: TaskService, useValue: tasks },
+        { provide: LabelService, useValue: mockLabelService() },
         { provide: MatSnackBar, useValue: snackBar }
       ]
     });
@@ -278,6 +281,69 @@ describe('CardsComponent', () => {
 
       expect(input.value).toBe('');
       expect(titles().length).toBe(3);
+    });
+  });
+
+  describe('priorities and labels', () => {
+    beforeEach(() => {
+      tasks.getTasksByUser.and.returnValue(
+        of([
+          mockTask({ id: 1, title: 'Buy milk', priority: 1, labelIds: [10] }),
+          mockTask({ id: 2, title: 'Send report', priority: 3, labelIds: [11] }),
+          mockTask({ id: 3, title: 'Water plants', priority: 0, labelIds: [] })
+        ])
+      );
+      fixture = TestBed.createComponent(CardsComponent);
+      fixture.detectChanges();
+    });
+
+    function chipsOf(title: string): string[] {
+      const card = Array.from(page().querySelectorAll('mat-card')).find(c => c.textContent?.includes(title))!;
+      return Array.from(card.querySelectorAll('.task-chip')).map(chip => chip.textContent!.replace('flag', '').trim());
+    }
+
+    function openFilters(): void {
+      page().querySelector<HTMLButtonElement>('.filter-button')!.click();
+      fixture.detectChanges();
+    }
+
+    function clickOption(text: string): void {
+      const option = Array.from(page().querySelectorAll<HTMLElement>('app-task-filters mat-chip-option')).find(
+        chip => chip.textContent!.replace('flag', '').trim() === text
+      )!;
+      option.querySelector<HTMLElement>('.mdc-evolution-chip__action')!.click();
+      fixture.detectChanges();
+    }
+
+    it('shows the priority and the labels on each card', () => {
+      expect(chipsOf('Buy milk')).toEqual(['Low priority', 'Errands']);
+      expect(chipsOf('Send report')).toEqual(['High priority', 'Work']);
+      expect(chipsOf('Water plants')).toEqual([]);
+    });
+
+    it('filters by priority and by label, and clears the filters', () => {
+      openFilters();
+      clickOption('High');
+      expect(titles()).toEqual(['Send report']);
+      expect(page().querySelector('.filter-button')?.getAttribute('aria-label')).toBe('Filter, 1 active');
+
+      clickOption('Low');
+      expect(titles()).toEqual(jasmine.arrayWithExactContents(['Buy milk', 'Send report']));
+
+      clickOption('Errands');
+      expect(titles()).toEqual(['Buy milk']);
+
+      Array.from(page().querySelectorAll<HTMLButtonElement>('app-task-filters button'))
+        .find(button => button.textContent?.includes('Clear filters'))!
+        .click();
+      fixture.detectChanges();
+      expect(titles().length).toBe(3);
+    });
+
+    it('says when no task matches the filters', () => {
+      openFilters();
+      clickOption('Medium');
+      expect(page().textContent).toContain('No pending tasks match the filters.');
     });
   });
 });

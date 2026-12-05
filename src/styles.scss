@@ -93,3 +93,82 @@ mat-icon {
 .full-screen-dialog .mat-mdc-dialog-surface {
   border-radius: 0;
 }
+
+/* --- Labels and priorities: the same chips on cards, in the edit dialog and in the filters --- */
+.label-red { --label-color: #e5484d; }
+.label-orange { --label-color: #f76b15; }
+.label-yellow { --label-color: #d5a10b; }
+.label-green { --label-color: #30a46c; }
+.label-teal { --label-color: #12a594; }
+.label-blue { --label-color: #3e63dd; }
+.label-purple { --label-color: #8e4ec6; }
+.label-pink { --label-color: #d6409f; }
+.label-gray { --label-color: #8b8d98; }
+
+/* The color is in the dot and a tint; the text keeps the theme's color, so it stays readable */
+.label-dot {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--label-color);
+}
+
+.task-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--mat-sys-on-surface);
+  background: var(--mat-sys-surface-container-high);
+
+  &.label-chip {
+    background: color-mix(in srgb, var(--label-color) 16%, var(--mat-sys-surface-container-high));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--label-color) 45%, transparent);
+  }
+
+  .chip-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
+}
+
+/* Flag colors for priorities: high is the theme's error red */
+.priority-3 { --priority-color: var(--mat-sys-error); }
+.priority-2 { --priority-color: #e07000; }
+.priority-1 { --priority-color: #3e63dd; }
+.priority-0 { --priority-color: var(--mat-sys-outline); }
+
+.priority-flag {
+  color: var(--priority-color);
+}
+
+.dark-mode {
+  .priority-2 { --priority-color: #ffa057; }
+  .priority-1 { --priority-color: #9eb1ff; }
+}
+
+/* Chips inside a mat-chip-listbox keep the label's tint, stronger when selected */
+.mat-mdc-chip.label-option {
+  --mdc-chip-elevated-container-color: color-mix(in srgb, var(--label-color) 14%, transparent);
+  --mdc-chip-elevated-selected-container-color: color-mix(in srgb, var(--label-color) 38%, transparent);
+}
+
+/* Material paints chip avatars with its own icon color; keep the priority's */
+.mat-mdc-standard-chip:is(.priority-1, .priority-2, .priority-3) {
+  --mdc-chip-with-icon-icon-color: var(--priority-color);
+  --mdc-chip-with-icon-selected-icon-color: var(--priority-color);
+}

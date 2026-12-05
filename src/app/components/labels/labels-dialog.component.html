@@ -1,0 +1,78 @@
+@let t = i18n.t().labels;
+<header class="dialog-header">
+  <span class="header-icon" aria-hidden="true"><mat-icon>label</mat-icon></span>
+  <div class="header-text">
+    <h2 id="labels-dialog-title" class="dialog-title">{{ t.title }}</h2>
+    <p class="subtitle">{{ t.intro }}</p>
+  </div>
+  <button mat-icon-button type="button" class="close-button" (click)="done()" [attr.aria-label]="i18n.t().app.close">
+    <mat-icon>close</mat-icon>
+  </button>
+</header>
+
+<mat-dialog-content>
+  @if (labels().length) {
+    <ul class="label-list">
+      @for (label of labels(); track label.id) {
+        <li class="label-row">
+          @if (editingId() === label.id) {
+            <form class="label-form" (submit)="$event.preventDefault(); saveEdit(label)">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="name-field">
+                <mat-label>{{ t.name }}</mat-label>
+                <input matInput #editInput [value]="editName()" (input)="editName.set(editInput.value)"
+                  [attr.maxlength]="nameMax" autocomplete="off" />
+              </mat-form-field>
+              <app-color-picker [value]="editColor()" (valueChange)="editColor.set($event)" [label]="t.color" />
+              <div class="row-actions">
+                <button mat-button type="button" (click)="editingId.set(null)">{{ t.cancel }}</button>
+                <button mat-flat-button type="submit" [disabled]="!editName().trim() || busy()">{{ t.save }}</button>
+              </div>
+            </form>
+          } @else if (confirmingId() === label.id) {
+            <p class="confirm" role="alert">{{ t.confirmDelete(label.name) }}</p>
+            <div class="row-actions">
+              <button mat-button type="button" (click)="confirmingId.set(null)">{{ t.cancel }}</button>
+              <button mat-flat-button type="button" class="danger" [disabled]="busy()" (click)="remove(label)">
+                <mat-icon>delete</mat-icon> {{ t.delete(label.name) }}
+              </button>
+            </div>
+          } @else {
+            <span [class]="'task-chip label-chip label-' + label.color">
+              <span class="label-dot" aria-hidden="true"></span>
+              <span class="chip-text">{{ label.name }}</span>
+            </span>
+            <span class="spacer"></span>
+            <button mat-icon-button type="button" (click)="startEdit(label)" [attr.aria-label]="t.edit(label.name)">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button type="button" (click)="editingId.set(null); confirmingId.set(label.id)"
+              [attr.aria-label]="t.delete(label.name)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="empty">{{ t.empty }}</p>
+  }
+
+  <form class="label-form new-label" (submit)="$event.preventDefault(); add()">
+    <h3>{{ t.newLabel }}</h3>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="name-field">
+      <mat-label>{{ t.name }}</mat-label>
+      <input matInput #newInput [value]="newName()" (input)="newName.set(newInput.value)"
+        [attr.maxlength]="nameMax" autocomplete="off" />
+    </mat-form-field>
+    <app-color-picker [value]="newColor()" (valueChange)="newColor.set($event)" [label]="t.color" />
+    <div class="row-actions">
+      <button mat-stroked-button type="submit" [disabled]="!newName().trim() || busy()">
+        <mat-icon>new_label</mat-icon> {{ t.add }}
+      </button>
+    </div>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-flat-button type="button" (click)="done()">{{ t.done }}</button>
+</mat-dialog-actions>

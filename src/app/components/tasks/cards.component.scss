@@ -296,3 +296,41 @@
     display: none;
   }
 }
+
+// Due date, priority and labels under the description
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+
+  .due {
+    margin-top: 0;
+  }
+}
+
+.filter-button {
+  height: 40px;
+
+  &.active {
+    border-color: var(--mat-sys-primary);
+  }
+}
+
+.filter-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  margin-left: 0.35rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  color: var(--mat-sys-on-primary);
+  background: var(--mat-sys-primary);
+}
+
+.task-filters {
+  margin: 0.75rem 1rem 0;
+}

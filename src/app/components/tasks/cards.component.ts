@@ -22,17 +22,22 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Task } from '../../models/task';
+import { Label } from '../../models/label';
+import { Priority, Task } from '../../models/task';
+import { LabelService } from '../../services/label.service';
 import { LanguageService } from '../../services/language.service';
 import { TaskService } from '../../services/task.service';
 import { byDueDate, dueInfo, toIsoDate } from '../../shared/due-date';
 import { errorMessage } from '../../shared/http-error';
+import { byPriority } from '../../shared/priority';
+import { LABELS_DIALOG_TITLE_ID, LabelsDialogComponent } from '../labels/labels-dialog.component';
 import {
   EDIT_TASK_TITLE_ID,
   EditTaskDialogComponent,
   EditTaskDialogData,
   editTaskDialogSize
 } from '../dialog/edit-task-dialog.component';
+import { TaskFiltersComponent } from './task-filters.component';
 
 /** How long the "Undo" button stays available after deleting a task. */
 export const UNDO_DELETE_MS = 5000;
@@ -69,7 +74,8 @@ function normalize(text: string): string {
     MatDatepickerModule,
     MatButtonToggleModule,
     CdkDropList,
-    CdkDrag
+    CdkDrag,
+    TaskFiltersComponent
   ],
   templateUrl: './cards.component.html',
   styleUrl: './cards.component.scss',
@@ -80,6 +86,7 @@ function normalize(text: string): string {
 })
 export class CardsComponent {
   private readonly taskService = inject(TaskService);
+  private readonly labelService = inject(LabelService);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
   protected readonly i18n = inject(LanguageService);
@@ -93,26 +100,37 @@ export class CardsComponent {
   protected readonly saving = signal(false);
   protected readonly query = signal('');
   protected readonly sortMode = signal<SortMode>(savedSortMode());
+  protected readonly labels = this.labelService.labels;
+  protected readonly showFilters = signal(false);
+  protected readonly priorityFilter = signal<Priority[]>([]);
+  protected readonly labelFilter = signal<number[]>([]);
 
   protected readonly visibleTasks = computed(() => {
     const terms = normalize(this.query()).split(/\s+/).filter(Boolean);
-    if (!terms.length) {
-      return this.tasks();
-    }
+    const priorities = this.priorityFilter();
+    const labelIds = this.labelFilter();
     return this.tasks().filter(task => {
+      if (priorities.length && !priorities.includes(task.priority ?? 0)) {
+        return false;
+      }
+      if (labelIds.length && !labelIds.some(id => task.labelIds?.includes(id))) {
+        return false;
+      }
       const text = normalize(`${task.title} ${task.description ?? ''}`);
       return terms.every(term => text.includes(term));
     });
   });
-  /** Pending tasks with the nearest deadline first, or in the user's order. */
+  /** Pending tasks with the nearest deadline first (on the same day, the most urgent), or in the user's order. */
   protected readonly pendingTasks = computed(() => {
     const pending = this.visibleTasks().filter(task => !task.completed);
-    return this.sortMode() === 'dueDate' ? pending.sort(byDueDate) : pending;
+    return this.sortMode() === 'dueDate' ? pending.sort((a, b) => byDueDate(a, b) || byPriority(a, b)) : pending;
   });
   protected readonly completedTasks = computed(() => this.visibleTasks().filter(task => task.completed));
   protected readonly isSearching = computed(() => this.query().trim().length > 0);
-  /** A filtered list would give misleading positions, so dragging waits until the search is cleared. */
-  protected readonly canDrag = computed(() => !this.isSearching());
+  protected readonly activeFilters = computed(() => this.priorityFilter().length + this.labelFilter().length);
+  protected readonly isFiltering = computed(() => this.activeFilters() > 0);
+  /** A filtered list would give misleading positions, so dragging waits until the search and filters are cleared. */
+  protected readonly canDrag = computed(() => !this.isSearching() && !this.isFiltering());
   protected readonly canReorderPending = computed(() => this.canDrag() && this.sortMode() === 'custom');
 
   protected readonly newTaskForm = inject(NonNullableFormBuilder).group({
@@ -125,8 +143,20 @@ export class CardsComponent {
     return dueInfo(task, new Date(), this.i18n.language());
   }
 
+  /** The task's labels that still exist, in name order. */
+  protected labelsOf(task: Task): Label[] {
+    return this.labels().filter(label => task.labelIds?.includes(label.id));
+  }
+
+  protected priorityText(task: Task): string | null {
+    return task.priority ? this.i18n.t().tasks.priorityChip[task.priority] : null;
+  }
+
   constructor() {
     this.loadTasks();
+    this.labelService.load().subscribe({
+      error: (error: unknown) => this.notify(this.i18n.t().errors.loadLabels, error)
+    });
     // Leaving the page confirms any delete that can still be undone.
     inject(DestroyRef).onDestroy(() => {
       for (const task of this.pendingDeletes.values()) {
@@ -209,6 +239,17 @@ export class CardsComponent {
       });
   }
 
+  openLabelsDialog(): void {
+    this.dialog
+      .open(LabelsDialogComponent, {
+        ...editTaskDialogSize(),
+        ariaLabelledBy: LABELS_DIALOG_TITLE_ID,
+        autoFocus: 'input'
+      })
+      .afterClosed()
+      .subscribe(() => this.forgetDeletedLabels());
+  }
+
   setSortMode(mode: SortMode): void {
     this.sortMode.set(mode);
     try {
@@ -259,6 +300,17 @@ export class CardsComponent {
     } else if (event.key === 'Escape' && target === input && this.query()) {
       this.query.set('');
     }
+  }
+
+  /** After labels are deleted: the API took them off the tasks, so do the same here and in the filter. */
+  private forgetDeletedLabels(): void {
+    const existing = this.labelService.byId();
+    this.labelFilter.update(ids => ids.filter(id => existing.has(id)));
+    this.tasks.update(tasks =>
+      tasks.map(task =>
+        task.labelIds?.every(id => existing.has(id)) ? task : { ...task, labelIds: task.labelIds.filter(id => existing.has(id)) }
+      )
+    );
   }
 
   /** Moves a task to the other column at `index`, saves it, and puts everything back if that fails. */

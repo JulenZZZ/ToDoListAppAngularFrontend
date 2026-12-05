@@ -3,7 +3,9 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
 import { Task } from '../../models/task';
+import { LabelService } from '../../services/label.service';
 import { TaskService } from '../../services/task.service';
+import { mockLabelService } from '../../testing/mocks/label.mock';
 import { mockTask } from '../../testing/mocks/task.mock';
 import { typeInto } from '../../testing/utils/test-bed-helpers';
 import { fromIsoDate } from '../../shared/due-date';
@@ -22,6 +24,7 @@ describe('EditTaskDialogComponent', () => {
         provideNoopAnimations(),
         provideLocaleDateAdapter(),
         { provide: TaskService, useValue: tasks },
+        { provide: LabelService, useValue: mockLabelService() },
         { provide: MatDialogRef, useValue: jasmine.createSpyObj('MatDialogRef', ['close']) },
         { provide: MAT_DIALOG_DATA, useValue: { task: data } }
       ]
@@ -89,6 +92,7 @@ describe('EditTaskDialogComponent', () => {
         provideNoopAnimations(),
         provideLocaleDateAdapter(),
         { provide: TaskService, useValue: tasks },
+        { provide: LabelService, useValue: mockLabelService() },
         { provide: MatDialogRef, useValue: dialogRef },
         { provide: MAT_DIALOG_DATA, useValue: { task } }
       ]
@@ -101,7 +105,43 @@ describe('EditTaskDialogComponent', () => {
     typeInto(page, 'title', '  New  ');
     fixture.componentInstance.onSubmit();
 
-    expect(tasks.updateTask).toHaveBeenCalledWith(3, { title: 'New', description: 'Desc', completed: false, dueDate: null });
+    expect(tasks.updateTask).toHaveBeenCalledWith(3, {
+      title: 'New',
+      description: 'Desc',
+      completed: false,
+      dueDate: null,
+      priority: 0,
+      labelIds: []
+    });
     expect(dialogRef.close).toHaveBeenCalledWith(updated);
+  });
+
+  it('shows the task priority and labels and saves new ones', async () => {
+    const { tasks, fixture, page } = setUp(mockTask({ id: 8, priority: 1, labelIds: [10] }));
+    // The chip listbox selects its chips a microtask after they render.
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const pressed = () =>
+      Array.from(page.querySelectorAll('mat-button-toggle.mat-button-toggle-checked')).map(
+        toggle => toggle.textContent!.replace('flag', '').trim()
+      );
+    expect(pressed()).toEqual(['Low']);
+    const selected = () =>
+      Array.from(page.querySelectorAll('mat-chip-option.mat-mdc-chip-selected')).map(chip => chip.textContent!.trim());
+    expect(selected()).toEqual(['Errands']);
+
+    Array.from(page.querySelectorAll<HTMLButtonElement>('mat-button-toggle button'))
+      .find(button => button.textContent?.includes('High'))!
+      .click();
+    Array.from(page.querySelectorAll<HTMLElement>('mat-chip-option'))
+      .find(chip => chip.textContent?.includes('Work'))!
+      .querySelector<HTMLElement>('.mdc-evolution-chip__action')!
+      .click();
+    fixture.detectChanges();
+    fixture.componentInstance.onSubmit();
+
+    const changes = tasks.updateTask.calls.mostRecent().args[1];
+    expect(changes.priority).toBe(3);
+    expect(changes.labelIds).toEqual([10, 11]);
   });
 });

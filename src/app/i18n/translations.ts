@@ -55,7 +55,12 @@ const en = {
     tooManyAttempts: 'Too many attempts. Wait a minute and try again.',
     lockedOut: 'Too many wrong passwords. The account is locked for 5 minutes.',
     sessionExpired: 'Your session has ended. Log in again.',
-    demo: 'Could not start the demo. Please try again.'
+    demo: 'Could not start the demo. Please try again.',
+    loadLabels: 'Could not load your labels.',
+    saveLabel: 'Could not save the label.',
+    deleteLabel: 'Could not delete the label.',
+    duplicateLabel: 'You already have a label with that name.',
+    tooManyLabels: 'You have reached the limit of 50 labels.'
   },
   landing: {
     heading: 'Your Free & Smart Task Manager',
@@ -146,7 +151,17 @@ const en = {
     movedToCompleted: (title: string) => `"${title}" completed`,
     movedToPending: (title: string) => `"${title}" is pending again`,
     markDone: (title: string) => `Mark ${title} as completed`,
-    markPending: (title: string) => `Mark ${title} as pending`
+    markPending: (title: string) => `Mark ${title} as pending`,
+    filter: 'Filter',
+    filterActive: (count: number) => `Filter, ${count} active`,
+    filterPriority: 'Priority',
+    filterLabels: 'Labels',
+    clearFilters: 'Clear filters',
+    manageLabels: 'Manage labels',
+    noLabelsYet: 'No labels yet. Create them from "Manage labels".',
+    noPendingFiltered: 'No pending tasks match the filters.',
+    noCompletedFiltered: 'No completed tasks match the filters.',
+    priorityChip: { 1: 'Low priority', 2: 'Medium priority', 3: 'High priority' } as Record<1 | 2 | 3, string>
   },
   editDialog: {
     title: 'Edit Task',
@@ -158,7 +173,40 @@ const en = {
     completed: 'Completed',
     cancel: 'Cancel',
     save: 'Save',
-    saving: 'Saving…'
+    saving: 'Saving…',
+    priority: 'Priority',
+    priorities: { none: 'None', low: 'Low', medium: 'Medium', high: 'High' },
+    labels: 'Labels',
+    noLabels: 'You have no labels yet.',
+    manageLabels: 'Manage labels'
+  },
+  labels: {
+    title: 'Labels',
+    intro: 'Group your tasks with your own labels, then filter by them.',
+    name: 'Name',
+    nameRequired: 'Give the label a name.',
+    color: 'Color',
+    colors: {
+      red: 'Red',
+      orange: 'Orange',
+      yellow: 'Yellow',
+      green: 'Green',
+      teal: 'Teal',
+      blue: 'Blue',
+      purple: 'Purple',
+      pink: 'Pink',
+      gray: 'Gray'
+    },
+    add: 'Add label',
+    newLabel: 'New label',
+    empty: 'No labels yet. Add your first one below.',
+    edit: (name: string) => `Edit ${name}`,
+    delete: (name: string) => `Delete ${name}`,
+    confirmDelete: (name: string) => `Delete "${name}"? Your tasks stay, without this label.`,
+    deleted: (name: string) => `Label "${name}" deleted`,
+    save: 'Save',
+    cancel: 'Cancel',
+    done: 'Done'
   },
   due: {
     overdue: (date: string) => `Overdue · ${date}`,
@@ -375,7 +423,12 @@ const es: Translations = {
     tooManyAttempts: 'Demasiados intentos. Espera un minuto y vuelve a intentarlo.',
     lockedOut: 'Demasiadas contraseñas incorrectas. La cuenta queda bloqueada 5 minutos.',
     sessionExpired: 'Tu sesión ha terminado. Vuelve a iniciar sesión.',
-    demo: 'No se ha podido iniciar la demo. Inténtalo de nuevo.'
+    demo: 'No se ha podido iniciar la demo. Inténtalo de nuevo.',
+    loadLabels: 'No se han podido cargar tus etiquetas.',
+    saveLabel: 'No se ha podido guardar la etiqueta.',
+    deleteLabel: 'No se ha podido borrar la etiqueta.',
+    duplicateLabel: 'Ya tienes una etiqueta con ese nombre.',
+    tooManyLabels: 'Has llegado al límite de 50 etiquetas.'
   },
   landing: {
     heading: 'Tu gestor de tareas gratuito e inteligente',
@@ -466,7 +519,17 @@ const es: Translations = {
     movedToCompleted: title => `"${title}" completada`,
     movedToPending: title => `"${title}" vuelve a estar pendiente`,
     markDone: title => `Marcar ${title} como completada`,
-    markPending: title => `Marcar ${title} como pendiente`
+    markPending: title => `Marcar ${title} como pendiente`,
+    filter: 'Filtrar',
+    filterActive: count => `Filtrar, ${count} activos`,
+    filterPriority: 'Prioridad',
+    filterLabels: 'Etiquetas',
+    clearFilters: 'Quitar filtros',
+    manageLabels: 'Gestionar etiquetas',
+    noLabelsYet: 'Aún no tienes etiquetas. Créalas en "Gestionar etiquetas".',
+    noPendingFiltered: 'Ninguna tarea pendiente coincide con los filtros.',
+    noCompletedFiltered: 'Ninguna tarea completada coincide con los filtros.',
+    priorityChip: { 1: 'Prioridad baja', 2: 'Prioridad media', 3: 'Prioridad alta' }
   },
   editDialog: {
     title: 'Editar tarea',
@@ -478,7 +541,40 @@ const es: Translations = {
     completed: 'Completada',
     cancel: 'Cancelar',
     save: 'Guardar',
-    saving: 'Guardando…'
+    saving: 'Guardando…',
+    priority: 'Prioridad',
+    priorities: { none: 'Ninguna', low: 'Baja', medium: 'Media', high: 'Alta' },
+    labels: 'Etiquetas',
+    noLabels: 'Aún no tienes etiquetas.',
+    manageLabels: 'Gestionar etiquetas'
+  },
+  labels: {
+    title: 'Etiquetas',
+    intro: 'Agrupa tus tareas con tus propias etiquetas y filtra por ellas.',
+    name: 'Nombre',
+    nameRequired: 'Ponle un nombre a la etiqueta.',
+    color: 'Color',
+    colors: {
+      red: 'Rojo',
+      orange: 'Naranja',
+      yellow: 'Amarillo',
+      green: 'Verde',
+      teal: 'Turquesa',
+      blue: 'Azul',
+      purple: 'Morado',
+      pink: 'Rosa',
+      gray: 'Gris'
+    },
+    add: 'Añadir etiqueta',
+    newLabel: 'Nueva etiqueta',
+    empty: 'Aún no hay etiquetas. Añade la primera abajo.',
+    edit: name => `Editar ${name}`,
+    delete: name => `Borrar ${name}`,
+    confirmDelete: name => `¿Borrar "${name}"? Tus tareas se quedan, sin esta etiqueta.`,
+    deleted: name => `Etiqueta "${name}" borrada`,
+    save: 'Guardar',
+    cancel: 'Cancelar',
+    done: 'Listo'
   },
   due: {
     overdue: date => `Vencida · ${date}`,
@@ -693,7 +789,12 @@ const pl: Translations = {
     tooManyAttempts: 'Zbyt wiele prób. Odczekaj minutę i spróbuj ponownie.',
     lockedOut: 'Zbyt wiele błędnych haseł. Konto jest zablokowane na 5 minut.',
     sessionExpired: 'Twoja sesja wygasła. Zaloguj się ponownie.',
-    demo: 'Nie udało się uruchomić demo. Spróbuj ponownie.'
+    demo: 'Nie udało się uruchomić demo. Spróbuj ponownie.',
+    loadLabels: 'Nie udało się wczytać etykiet.',
+    saveLabel: 'Nie udało się zapisać etykiety.',
+    deleteLabel: 'Nie udało się usunąć etykiety.',
+    duplicateLabel: 'Masz już etykietę o tej nazwie.',
+    tooManyLabels: 'Osiągnięto limit 50 etykiet.'
   },
   landing: {
     heading: 'Twój darmowy i inteligentny menedżer zadań',
@@ -784,7 +885,17 @@ const pl: Translations = {
     movedToCompleted: title => `Ukończono "${title}"`,
     movedToPending: title => `"${title}" znów do zrobienia`,
     markDone: title => `Oznacz ${title} jako ukończone`,
-    markPending: title => `Oznacz ${title} jako do zrobienia`
+    markPending: title => `Oznacz ${title} jako do zrobienia`,
+    filter: 'Filtruj',
+    filterActive: count => `Filtruj, aktywne: ${count}`,
+    filterPriority: 'Priorytet',
+    filterLabels: 'Etykiety',
+    clearFilters: 'Wyczyść filtry',
+    manageLabels: 'Zarządzaj etykietami',
+    noLabelsYet: 'Nie masz jeszcze etykiet. Utwórz je w „Zarządzaj etykietami”.',
+    noPendingFiltered: 'Żadne zadanie do zrobienia nie pasuje do filtrów.',
+    noCompletedFiltered: 'Żadne ukończone zadanie nie pasuje do filtrów.',
+    priorityChip: { 1: 'Niski priorytet', 2: 'Średni priorytet', 3: 'Wysoki priorytet' }
   },
   editDialog: {
     title: 'Edytuj zadanie',
@@ -796,7 +907,40 @@ const pl: Translations = {
     completed: 'Ukończone',
     cancel: 'Anuluj',
     save: 'Zapisz',
-    saving: 'Zapisywanie…'
+    saving: 'Zapisywanie…',
+    priority: 'Priorytet',
+    priorities: { none: 'Brak', low: 'Niski', medium: 'Średni', high: 'Wysoki' },
+    labels: 'Etykiety',
+    noLabels: 'Nie masz jeszcze etykiet.',
+    manageLabels: 'Zarządzaj etykietami'
+  },
+  labels: {
+    title: 'Etykiety',
+    intro: 'Grupuj zadania własnymi etykietami i filtruj według nich.',
+    name: 'Nazwa',
+    nameRequired: 'Nadaj etykiecie nazwę.',
+    color: 'Kolor',
+    colors: {
+      red: 'Czerwony',
+      orange: 'Pomarańczowy',
+      yellow: 'Żółty',
+      green: 'Zielony',
+      teal: 'Morski',
+      blue: 'Niebieski',
+      purple: 'Fioletowy',
+      pink: 'Różowy',
+      gray: 'Szary'
+    },
+    add: 'Dodaj etykietę',
+    newLabel: 'Nowa etykieta',
+    empty: 'Nie ma jeszcze etykiet. Dodaj pierwszą poniżej.',
+    edit: name => `Edytuj ${name}`,
+    delete: name => `Usuń ${name}`,
+    confirmDelete: name => `Usunąć „${name}”? Zadania zostaną, bez tej etykiety.`,
+    deleted: name => `Usunięto etykietę „${name}”`,
+    save: 'Zapisz',
+    cancel: 'Anuluj',
+    done: 'Gotowe'
   },
   due: {
     overdue: date => `Po terminie · ${date}`,

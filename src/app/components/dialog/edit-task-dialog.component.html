@@ -53,6 +53,40 @@
       }
     </mat-form-field>
 
+    <div class="field-group">
+      <span class="group-title" id="edit-priority-title">{{ t.priority }}</span>
+      <mat-button-toggle-group formControlName="priority" aria-labelledby="edit-priority-title" class="priority-toggle"
+        hideSingleSelectionIndicator>
+        @for (priority of priorities; track priority) {
+          <mat-button-toggle [value]="priority" [class]="'priority-' + priority">
+            @if (priority > 0) {
+              <mat-icon class="priority-flag" aria-hidden="true">flag</mat-icon>
+            }
+            {{ priorityName(priority) }}
+          </mat-button-toggle>
+        }
+      </mat-button-toggle-group>
+    </div>
+
+    <div class="field-group">
+      <span class="group-title" id="edit-labels-title">{{ t.labels }}</span>
+      @if (labels().length) {
+        <mat-chip-listbox multiple formControlName="labelIds" aria-labelledby="edit-labels-title">
+          @for (label of labels(); track label.id) {
+            <mat-chip-option [value]="label.id" [class]="'label-option label-' + label.color">
+              <span matChipAvatar class="label-dot" aria-hidden="true"></span>
+              {{ label.name }}
+            </mat-chip-option>
+          }
+        </mat-chip-listbox>
+      } @else {
+        <span class="hint">{{ t.noLabels }}</span>
+      }
+      <button mat-button type="button" class="manage-labels" (click)="manageLabels()">
+        <mat-icon>label</mat-icon> {{ t.manageLabels }}
+      </button>
+    </div>
+
     <mat-checkbox formControlName="completed">
       <span class="ml-1">{{ t.completed }}</span>
     </mat-checkbox>

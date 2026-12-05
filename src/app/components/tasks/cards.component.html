@@ -12,11 +12,30 @@
     </div>
     <mat-card-content>
       <p class="description">{{ task.description }}</p>
-      @if (dueInfo(task); as due) {
-        <span [class]="'due due-' + due.state">
-          <mat-icon aria-hidden="true">{{ due.state === 'overdue' ? 'event_busy' : 'event' }}</mat-icon>
-          {{ due.text }}
-        </span>
+      @let due = dueInfo(task);
+      @let priority = priorityText(task);
+      @let taskLabels = labelsOf(task);
+      @if (due || priority || taskLabels.length) {
+        <div class="chips">
+          @if (due) {
+            <span [class]="'due due-' + due.state">
+              <mat-icon aria-hidden="true">{{ due.state === 'overdue' ? 'event_busy' : 'event' }}</mat-icon>
+              {{ due.text }}
+            </span>
+          }
+          @if (priority) {
+            <span [class]="'task-chip priority-' + task.priority">
+              <mat-icon class="priority-flag" aria-hidden="true">flag</mat-icon>
+              {{ priority }}
+            </span>
+          }
+          @for (label of taskLabels; track label.id) {
+            <span [class]="'task-chip label-chip label-' + label.color">
+              <span class="label-dot" aria-hidden="true"></span>
+              <span class="chip-text">{{ label.name }}</span>
+            </span>
+          }
+        </div>
       }
     </mat-card-content>
     <mat-card-actions align="end">
@@ -61,14 +80,39 @@
     <mat-button-toggle value="dueDate"><mat-icon>event</mat-icon> {{ t.sortDueDate }}</mat-button-toggle>
     <mat-button-toggle value="custom"><mat-icon>drag_indicator</mat-icon> {{ t.sortCustom }}</mat-button-toggle>
   </mat-button-toggle-group>
+  <button
+    mat-stroked-button
+    type="button"
+    class="filter-button"
+    [class.active]="isFiltering()"
+    aria-controls="task-filters"
+    [attr.aria-expanded]="showFilters()"
+    [attr.aria-label]="isFiltering() ? t.filterActive(activeFilters()) : t.filter"
+    (click)="showFilters.set(!showFilters())">
+    <mat-icon>filter_list</mat-icon>
+    {{ t.filter }}
+    @if (isFiltering()) {
+      <span class="filter-count" aria-hidden="true">{{ activeFilters() }}</span>
+    }
+  </button>
   <span id="search-hint" class="search-hint" aria-live="polite">
-    @if (isSearching()) {
+    @if (isSearching() || isFiltering()) {
       {{ t.matches(visibleTasks().length, tasks().length) }}
     } @else {
       <span class="key-hint">{{ t.searchHintBefore }} <kbd>/</kbd> {{ t.searchHintAfter }}</span>
     }
   </span>
 </div>
+
+@if (showFilters()) {
+  <app-task-filters
+    id="task-filters"
+    class="task-filters"
+    [labels]="labels()"
+    [(priorities)]="priorityFilter"
+    [(labelIds)]="labelFilter"
+    (manage)="openLabelsDialog()" />
+}
 
 <div class="task-container">
   <section
@@ -91,6 +135,8 @@
           {{ t.loading }}
         } @else if (isSearching()) {
           {{ t.noPendingMatch(query()) }}
+        } @else if (isFiltering()) {
+          {{ t.noPendingFiltered }}
         } @else {
           {{ t.noPending }}
         }
@@ -113,7 +159,9 @@
       </div>
     } @empty {
       @if (!loading()) {
-        <p class="empty">{{ isSearching() ? t.noCompletedMatch(query()) : t.noCompleted }}</p>
+        <p class="empty">
+          {{ isSearching() ? t.noCompletedMatch(query()) : isFiltering() ? t.noCompletedFiltered : t.noCompleted }}
+        </p>
       }
     }
   </section>
