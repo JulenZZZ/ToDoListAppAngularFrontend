@@ -17,6 +17,10 @@ html {
   --app-bg: linear-gradient(120deg, #e0c3fc, #8ec5fc);
   --text-color: var(--mat-sys-on-surface);
   --card-bg: var(--mat-sys-surface-container-low);
+
+  /* Native <select> options get a fixed near-black from Material, unreadable on the dark menu: follow the theme */
+  --mat-form-field-select-option-text-color: var(--mat-sys-on-surface);
+  --mat-form-field-select-disabled-option-text-color: color-mix(in srgb, var(--mat-sys-on-surface) 38%, transparent);
 }
 
 /* Dark mode: a class on <html> set by ThemeService (and by the script in index.html) */
