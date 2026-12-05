@@ -1,19 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
-  "buildCommand": "npm run build",
-  "outputDirectory": "dist/to-do-list-app/browser",
-  "rewrites": [
+  "routes": [
     {
-      "source": "/api/:path*",
-      "destination": "https://todoappapi-ayamc5dzfvg0edgk.polandcentral-01.azurewebsites.net/api/:path*"
+      "src": "/api/(.*)",
+      "dest": "https://todoappapi-ayamc5dzfvg0edgk.polandcentral-01.azurewebsites.net/api/$1",
+      "headers": { "x-vercel-enable-rewrite-caching": "0" }
     },
-    { "source": "/((?!.*\\.).*)", "destination": "/index.html" }
-  ],
-  "headers": [
-    {
-      "source": "/api/(.*)",
-      "headers": [{ "key": "x-vercel-enable-rewrite-caching", "value": "0" }]
-    }
+    { "handle": "filesystem" },
+    { "src": "/.*\\..*", "status": 404 },
+    { "src": "/(.*)", "dest": "/index.html" }
   ]
 }
