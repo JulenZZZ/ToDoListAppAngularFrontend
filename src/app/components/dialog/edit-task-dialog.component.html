@@ -53,6 +53,19 @@
       }
     </mat-form-field>
 
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>{{ t.repeat }}</mat-label>
+      <mat-icon matPrefix class="repeat-icon" aria-hidden="true">repeat</mat-icon>
+      <select matNativeControl formControlName="recurrence">
+        @for (recurrence of recurrences; track recurrence) {
+          <option [ngValue]="recurrence">{{ recurrenceName(recurrence) }}</option>
+        }
+      </select>
+      @if (editForm.controls.recurrence.value) {
+        <mat-hint>{{ t.repeatHint }}</mat-hint>
+      }
+    </mat-form-field>
+
     <div class="field-group">
       <span class="group-title" id="edit-priority-title">{{ t.priority }}</span>
       <mat-button-toggle-group formControlName="priority" aria-labelledby="edit-priority-title" class="priority-toggle"

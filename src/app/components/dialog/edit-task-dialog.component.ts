@@ -1,5 +1,6 @@
 import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, signal, viewChildren } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -11,13 +12,14 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { finalize } from 'rxjs';
-import { Priority, Subtask, Task } from '../../models/task';
+import { Priority, Recurrence, Subtask, Task } from '../../models/task';
 import { LabelService } from '../../services/label.service';
 import { LanguageService } from '../../services/language.service';
 import { TaskService } from '../../services/task.service';
 import { dueInfo, fromIsoDate, toIsoDate } from '../../shared/due-date';
 import { errorMessage } from '../../shared/http-error';
 import { PRIORITIES, PRIORITY_KEYS } from '../../shared/priority';
+import { RECURRENCE_KEYS, RECURRENCES } from '../../shared/recurrence';
 import { LABELS_DIALOG_TITLE_ID, LabelsDialogComponent } from '../labels/labels-dialog.component';
 
 export interface EditTaskDialogData {
@@ -73,6 +75,7 @@ export class EditTaskDialogComponent {
   protected readonly labels = this.labelService.labels;
   /** Most urgent last, so the row reads none, low, medium, high. */
   protected readonly priorities = [...PRIORITIES].reverse();
+  protected readonly recurrences = RECURRENCES;
   private readonly dialogRef = inject<MatDialogRef<EditTaskDialogComponent, Task>>(MatDialogRef);
   protected readonly task = inject<EditTaskDialogData>(MAT_DIALOG_DATA).task;
   /** The task's due date as its card shows it. */
@@ -92,8 +95,24 @@ export class EditTaskDialogComponent {
     completed: [this.task.completed],
     dueDate: [fromIsoDate(this.task.dueDate)],
     priority: [(this.task.priority ?? 0) as Priority],
-    labelIds: [this.task.labelIds ?? []]
+    labelIds: [this.task.labelIds ?? []],
+    recurrence: [(this.task.recurrence ?? 0) as Recurrence]
   });
+
+  constructor() {
+    // A task that repeats needs a date to repeat from: today, unless the user picks another
+    this.editForm.controls.recurrence.valueChanges.pipe(takeUntilDestroyed()).subscribe(recurrence => {
+      const dueDate = this.editForm.controls.dueDate;
+      if (recurrence && !dueDate.value) {
+        const now = new Date();
+        dueDate.setValue(new Date(now.getFullYear(), now.getMonth(), now.getDate()));
+      }
+    });
+  }
+
+  protected recurrenceName(recurrence: Recurrence): string {
+    return this.i18n.t().editDialog.recurrences[RECURRENCE_KEYS[recurrence]];
+  }
 
   protected priorityName(priority: Priority): string {
     return this.i18n.t().editDialog.priorities[PRIORITY_KEYS[priority]];
@@ -167,7 +186,7 @@ export class EditTaskDialogComponent {
       return;
     }
 
-    const { title, description, completed, dueDate, priority, labelIds } = this.editForm.getRawValue();
+    const { title, description, completed, dueDate, priority, labelIds, recurrence } = this.editForm.getRawValue();
     this.saving.set(true);
     this.taskService
       .updateTask(this.task.id, {
@@ -177,6 +196,8 @@ export class EditTaskDialogComponent {
         dueDate: toIsoDate(dueDate),
         priority,
         labelIds,
+        recurrence,
+        today: toIsoDate(new Date())!,
         // Rows left blank are dropped, as if removed
         subtasks: this.checklist()
           .filter(row => row.title.trim())

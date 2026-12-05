@@ -407,4 +407,51 @@ describe('CardsComponent', () => {
       expect(titles()).toEqual(['Trip']);
     });
   });
+
+  describe('recurring tasks', () => {
+    const before = mockTask({
+      id: 1,
+      title: 'Water plants',
+      dueDate: '2026-12-05',
+      recurrence: 3,
+      subtasks: [{ id: 4, title: 'Balcony', completed: true }]
+    });
+    const next = { ...before, dueDate: '2026-12-12', subtasks: [{ id: 4, title: 'Balcony', completed: false }] };
+    let action: Subject<void>;
+
+    beforeEach(() => {
+      tasks.getTasksByUser.and.returnValue(of([before]));
+      tasks.updateTask.and.returnValues(of(next), of(before));
+      action = new Subject<void>();
+      snackBar.open.and.returnValue({ onAction: () => action, afterDismissed: () => new Subject() });
+      fixture = TestBed.createComponent(CardsComponent);
+      fixture.detectChanges();
+    });
+
+    it('says how often the task repeats', () => {
+      expect(page().querySelector('mat-card')!.textContent).toContain('Repeats: Weekly');
+    });
+
+    it('stays pending on its next date when completed, and Undo puts it back', () => {
+      page().querySelector<HTMLInputElement>('input[aria-label="Mark Water plants as completed"]')!.click();
+      fixture.detectChanges();
+
+      expect(tasks.updateTask.calls.mostRecent().args[1]).toEqual(
+        jasmine.objectContaining({ completed: true, today: jasmine.stringMatching(/^\d{4}-\d{2}-\d{2}$/) })
+      );
+      expect(page().querySelectorAll('#completed-list mat-card').length).toBe(0);
+      expect(page().querySelector<HTMLInputElement>('input[aria-label="Mark Water plants as completed"]')!.checked).toBeFalse();
+      expect(snackBar.open.calls.mostRecent().args[0]).toMatch(/^"Water plants" done\. Next time: .*12/);
+
+      action.next();
+      fixture.detectChanges();
+      expect(tasks.updateTask.calls.mostRecent().args[1]).toEqual({
+        title: 'Water plants',
+        description: 'Semi-skimmed',
+        dueDate: '2026-12-05',
+        completed: false,
+        subtasks: [{ id: 4, title: 'Balcony', completed: true }]
+      });
+    });
+  });
 });

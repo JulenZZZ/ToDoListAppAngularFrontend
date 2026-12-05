@@ -27,7 +27,7 @@ import { Priority, Task } from '../../models/task';
 import { LabelService } from '../../services/label.service';
 import { LanguageService } from '../../services/language.service';
 import { TaskService } from '../../services/task.service';
-import { byDueDate, dueInfo, toIsoDate } from '../../shared/due-date';
+import { byDueDate, dueInfo, formatDueDate, toIsoDate } from '../../shared/due-date';
 import { errorMessage } from '../../shared/http-error';
 import { byPriority } from '../../shared/priority';
 import { LABELS_DIALOG_TITLE_ID, LabelsDialogComponent } from '../labels/labels-dialog.component';
@@ -152,6 +152,10 @@ export class CardsComponent {
 
   protected priorityText(task: Task): string | null {
     return task.priority ? this.i18n.t().tasks.priorityChip[task.priority] : null;
+  }
+
+  protected repeatText(task: Task): string | null {
+    return task.recurrence ? this.i18n.t().tasks.repeatChip[task.recurrence] : null;
   }
 
   constructor() {
@@ -332,8 +336,45 @@ export class CardsComponent {
     );
   }
 
+  /**
+   * Completing a recurring task: the API keeps it pending and moves it to its next date.
+   * The message says when it comes back, and Undo puts back its date and checklist.
+   */
+  private completeRecurring(task: Task): void {
+    const { title, description, dueDate } = task;
+    this.taskService.updateTask(task.id, { title, description, dueDate, completed: true, today: toIsoDate(new Date())! }).subscribe({
+      next: next => {
+        this.replaceTask(next);
+        const t = this.i18n.t();
+        const date = next.dueDate ? formatDueDate(next.dueDate, new Date(), this.i18n.language()) : '';
+        this.snackBar
+          .open(t.tasks.nextOccurrence(title, date), t.tasks.undo, { duration: UNDO_DELETE_MS })
+          .onAction()
+          .subscribe(() => this.undoRecurring(task));
+      },
+      error: (error: unknown) => this.notify(this.i18n.t().errors.moveTask, error)
+    });
+  }
+
+  private undoRecurring(before: Task): void {
+    const { title, description, dueDate, subtasks } = before;
+    this.taskService.updateTask(before.id, { title, description, dueDate, completed: false, subtasks }).subscribe({
+      next: restored => this.replaceTask(restored),
+      error: (error: unknown) => this.notify(this.i18n.t().errors.saveTask, error)
+    });
+  }
+
+  /** Puts the API's copy of a task in place of the shown one, keeping its place in the list. */
+  private replaceTask(updated: Task): void {
+    this.tasks.update(tasks => tasks.map(t => (t.id === updated.id ? { ...updated, position: t.position } : t)));
+  }
+
   /** Moves a task to the other column at `index`, saves it, and puts everything back if that fails. */
   private move(task: Task, toCompleted: boolean, index: number): void {
+    if (toCompleted && task.recurrence) {
+      this.completeRecurring(task);
+      return;
+    }
     const previous = this.tasks();
     const moved: Task = { ...task, completed: toCompleted };
     const target = this.inOrder(toCompleted);

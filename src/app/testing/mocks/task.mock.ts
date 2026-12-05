@@ -9,6 +9,7 @@ export function mockTask(overrides: Partial<Task> = {}): Task {
     dueDate: null,
     position: 0,
     priority: 0,
+    recurrence: 0,
     labelIds: [],
     subtasks: [],
     ...overrides

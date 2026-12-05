@@ -163,7 +163,10 @@ const en = {
     noPendingFiltered: 'No pending tasks match the filters.',
     noCompletedFiltered: 'No completed tasks match the filters.',
     priorityChip: { 1: 'Low priority', 2: 'Medium priority', 3: 'High priority' } as Record<1 | 2 | 3, string>,
-    checklist: (done: number, total: number) => `Subtasks: ${done} of ${total} done`
+    checklist: (done: number, total: number) => `Subtasks: ${done} of ${total} done`,
+    repeats: 'Repeats',
+    repeatChip: { 1: 'Daily', 2: 'Weekdays', 3: 'Weekly', 4: 'Monthly', 5: 'Yearly' } as Record<1 | 2 | 3 | 4 | 5, string>,
+    nextOccurrence: (title: string, date: string) => `"${title}" done. Next time: ${date}`
   },
   editDialog: {
     title: 'Edit Task',
@@ -188,7 +191,17 @@ const en = {
     itemDone: (n: number) => `Subtask ${n} done`,
     removeItem: (title: string) => `Remove ${title}`,
     reorderItem: 'Drag to reorder, or press Alt+Up/Down in its field',
-    checklistFull: 'A task can have up to 50 subtasks.'
+    checklistFull: 'A task can have up to 50 subtasks.',
+    repeat: 'Repeat',
+    recurrences: {
+      none: 'Does not repeat',
+      daily: 'Every day',
+      weekdays: 'Every weekday (Mon–Fri)',
+      weekly: 'Every week',
+      monthly: 'Every month',
+      yearly: 'Every year'
+    },
+    repeatHint: 'When you complete it, it comes back on its next date.'
   },
   labels: {
     title: 'Labels',
@@ -541,7 +554,10 @@ const es: Translations = {
     noPendingFiltered: 'Ninguna tarea pendiente coincide con los filtros.',
     noCompletedFiltered: 'Ninguna tarea completada coincide con los filtros.',
     priorityChip: { 1: 'Prioridad baja', 2: 'Prioridad media', 3: 'Prioridad alta' },
-    checklist: (done, total) => `Subtareas: ${done} de ${total} hechas`
+    checklist: (done, total) => `Subtareas: ${done} de ${total} hechas`,
+    repeats: 'Se repite',
+    repeatChip: { 1: 'Diaria', 2: 'Laborables', 3: 'Semanal', 4: 'Mensual', 5: 'Anual' },
+    nextOccurrence: (title, date) => `"${title}" hecha. Próxima vez: ${date}`
   },
   editDialog: {
     title: 'Editar tarea',
@@ -566,7 +582,17 @@ const es: Translations = {
     itemDone: n => `Subtarea ${n} hecha`,
     removeItem: title => `Quitar ${title}`,
     reorderItem: 'Arrastra para reordenar, o pulsa Alt+Arriba/Abajo en su campo',
-    checklistFull: 'Una tarea puede tener hasta 50 subtareas.'
+    checklistFull: 'Una tarea puede tener hasta 50 subtareas.',
+    repeat: 'Repetir',
+    recurrences: {
+      none: 'No se repite',
+      daily: 'Cada día',
+      weekdays: 'Días laborables (lun–vie)',
+      weekly: 'Cada semana',
+      monthly: 'Cada mes',
+      yearly: 'Cada año'
+    },
+    repeatHint: 'Al completarla, vuelve en su siguiente fecha.'
   },
   labels: {
     title: 'Etiquetas',
@@ -917,7 +943,10 @@ const pl: Translations = {
     noPendingFiltered: 'Żadne zadanie do zrobienia nie pasuje do filtrów.',
     noCompletedFiltered: 'Żadne ukończone zadanie nie pasuje do filtrów.',
     priorityChip: { 1: 'Niski priorytet', 2: 'Średni priorytet', 3: 'Wysoki priorytet' },
-    checklist: (done, total) => `Podzadania: ${done} z ${total} zrobione`
+    checklist: (done, total) => `Podzadania: ${done} z ${total} zrobione`,
+    repeats: 'Powtarza się',
+    repeatChip: { 1: 'Codziennie', 2: 'Dni robocze', 3: 'Co tydzień', 4: 'Co miesiąc', 5: 'Co rok' },
+    nextOccurrence: (title, date) => `„${title}” zrobione. Następnym razem: ${date}`
   },
   editDialog: {
     title: 'Edytuj zadanie',
@@ -942,7 +971,17 @@ const pl: Translations = {
     itemDone: n => `Podzadanie ${n} zrobione`,
     removeItem: title => `Usuń ${title}`,
     reorderItem: 'Przeciągnij, aby zmienić kolejność, lub naciśnij Alt+Góra/Dół w jego polu',
-    checklistFull: 'Zadanie może mieć do 50 podzadań.'
+    checklistFull: 'Zadanie może mieć do 50 podzadań.',
+    repeat: 'Powtarzaj',
+    recurrences: {
+      none: 'Nie powtarza się',
+      daily: 'Codziennie',
+      weekdays: 'W dni robocze (pon–pt)',
+      weekly: 'Co tydzień',
+      monthly: 'Co miesiąc',
+      yearly: 'Co rok'
+    },
+    repeatHint: 'Po ukończeniu wraca w następnym terminie.'
   },
   labels: {
     title: 'Etykiety',

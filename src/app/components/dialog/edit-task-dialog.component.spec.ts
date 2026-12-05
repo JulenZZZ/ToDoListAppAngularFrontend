@@ -8,7 +8,7 @@ import { TaskService } from '../../services/task.service';
 import { mockLabelService } from '../../testing/mocks/label.mock';
 import { mockTask } from '../../testing/mocks/task.mock';
 import { typeInto } from '../../testing/utils/test-bed-helpers';
-import { fromIsoDate } from '../../shared/due-date';
+import { fromIsoDate, toIsoDate } from '../../shared/due-date';
 import { provideLocaleDateAdapter } from '../../shared/locale-date-adapter';
 import { EditTaskDialogComponent, editTaskDialogSize } from './edit-task-dialog.component';
 
@@ -112,6 +112,8 @@ describe('EditTaskDialogComponent', () => {
       dueDate: null,
       priority: 0,
       labelIds: [],
+      recurrence: 0,
+      today: jasmine.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
       subtasks: []
     });
     expect(dialogRef.close).toHaveBeenCalledWith(updated);
@@ -214,5 +216,21 @@ describe('EditTaskDialogComponent', () => {
       expect(page.querySelector<HTMLInputElement>('.new-item-field input')!.disabled).toBeTrue();
       expect(page.textContent).toContain('A task can have up to 50 subtasks.');
     });
+  });
+
+  it('repeats from today when the task has no due date, and saves how often', () => {
+    const { tasks, fixture, page } = setUp(mockTask({ id: 11, dueDate: null }));
+    const select = page.querySelector<HTMLSelectElement>('select[formcontrolname="recurrence"]')!;
+    expect(select.selectedOptions[0].textContent?.trim()).toBe('Does not repeat');
+
+    select.selectedIndex = 3;
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(page.textContent).toContain('When you complete it, it comes back on its next date.');
+
+    fixture.componentInstance.onSubmit();
+    const changes = tasks.updateTask.calls.mostRecent().args[1];
+    expect(changes.recurrence).toBe(3);
+    expect(changes.dueDate).toBe(toIsoDate(new Date()));
   });
 });

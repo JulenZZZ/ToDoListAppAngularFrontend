@@ -4,7 +4,7 @@
     <div class="card-header">
       <mat-checkbox
         [checked]="task.completed"
-        (change)="toggleCompleted(task)"
+        (change)="$event.source.checked = task.completed; toggleCompleted(task)"
         [aria-label]="task.completed ? t.markPending(task.title) : t.markDone(task.title)"
         (mousedown)="$event.stopPropagation()"
         (touchstart)="$event.stopPropagation()"></mat-checkbox>
@@ -15,7 +15,8 @@
       @let due = dueInfo(task);
       @let priority = priorityText(task);
       @let taskLabels = labelsOf(task);
-      @if (due || priority || taskLabels.length) {
+      @let repeats = repeatText(task);
+      @if (due || priority || repeats || taskLabels.length) {
         <div class="chips">
           @if (due) {
             <span [class]="'due due-' + due.state">
@@ -27,6 +28,13 @@
             <span [class]="'task-chip priority-' + task.priority">
               <mat-icon class="priority-flag" aria-hidden="true">flag</mat-icon>
               {{ priority }}
+            </span>
+          }
+          @if (repeats) {
+            <span class="task-chip">
+              <mat-icon aria-hidden="true">repeat</mat-icon>
+              <span class="cdk-visually-hidden">{{ t.repeats }}:</span>
+              {{ repeats }}
             </span>
           }
           @for (label of taskLabels; track label.id) {
