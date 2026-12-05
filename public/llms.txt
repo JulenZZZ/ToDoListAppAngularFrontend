@@ -1,0 +1,18 @@
+# ToDoListApp
+
+> A free task manager for the web: tasks with due dates, search, drag-to-reorder, dark mode, and English, Spanish or Polish. It installs as an app and opens offline. No subscriptions and no ads.
+
+Tasks are private and need an account; the pages below are the public ones. A demo account can be opened from the home page without signing up.
+
+## Pages
+
+- [Home](https://www.todolistapp.dev/): what the app does and how to start
+- [Create an account](https://www.todolistapp.dev/register): sign up with a name, email and password
+- [Log in](https://www.todolistapp.dev/login): sign in to an existing account
+- [Help](https://www.todolistapp.dev/help): how to add, edit, reorder and find tasks, set due dates, install the app, and change the language or theme
+
+## Optional
+
+- [Source code of the web app](https://github.com/JulenZZZ/ToDoListAppAngularFrontend)
+- [Source code of the API](https://github.com/JulenZZZ/ToDoListAppAPI)
+- [Author](https://jzulaika.com)

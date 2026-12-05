@@ -5,7 +5,7 @@
       "source": "/api/:path*",
       "destination": "https://todoappapi-ayamc5dzfvg0edgk.polandcentral-01.azurewebsites.net/api/:path*"
     },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/([^.]*)", "destination": "/index.html" }
   ],
   "headers": [
     {

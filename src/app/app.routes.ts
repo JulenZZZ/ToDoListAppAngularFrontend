@@ -1,12 +1,14 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './guards/auth.guard';
+import { LandingComponent } from './landing/landing.component';
 
 /** Titles are keys of `titles` in the translations (see TranslatedTitleStrategy). */
 export const routes: Routes = [
   {
     path: '',
     title: 'home',
-    loadComponent: () => import('./landing/landing.component').then(m => m.LandingComponent)
+    // Not lazy: it is the first page most visitors see, so it ships with the main bundle and paints sooner
+    component: LandingComponent
   },
   {
     path: 'login',
