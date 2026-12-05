@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /task
+Disallow: /profile
+Disallow: /analytics
+Disallow: /reset-password
+Disallow: /verify-email
+
+Sitemap: https://www.todolistapp.dev/sitemap.xml
