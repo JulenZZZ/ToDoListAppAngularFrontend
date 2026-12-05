@@ -10,6 +10,7 @@ export function mockTask(overrides: Partial<Task> = {}): Task {
     position: 0,
     priority: 0,
     labelIds: [],
+    subtasks: [],
     ...overrides
   };
 }

@@ -37,6 +37,9 @@
           }
         </div>
       }
+      @if (task.subtasks?.length) {
+        <app-task-checklist [taskId]="task.id" [subtasks]="task.subtasks" (toggled)="toggleSubtask(task, $event)" />
+      }
     </mat-card-content>
     <mat-card-actions align="end">
       <button mat-icon-button color="primary" (click)="openEditDialog(task)" [attr.aria-label]="t.edit(task.title)">

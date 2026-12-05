@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
+import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, signal, viewChildren } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -10,7 +11,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { finalize } from 'rxjs';
-import { Priority, Task } from '../../models/task';
+import { Priority, Subtask, Task } from '../../models/task';
 import { LabelService } from '../../services/label.service';
 import { LanguageService } from '../../services/language.service';
 import { TaskService } from '../../services/task.service';
@@ -21,6 +22,16 @@ import { LABELS_DIALOG_TITLE_ID, LabelsDialogComponent } from '../labels/labels-
 
 export interface EditTaskDialogData {
   task: Task;
+}
+
+/** Subtasks one task can have, as the API allows. */
+export const MAX_SUBTASKS = 50;
+export const SUBTASK_TITLE_MAX = 200;
+
+/** A checklist row being edited: `key` tells rows apart, also the new ones that have no id yet. */
+interface ChecklistRow extends Pick<Subtask, 'title' | 'completed'> {
+  key: number;
+  id?: number;
 }
 
 /** Id of the dialog's heading, for the dialog's aria-labelledby. */
@@ -44,7 +55,10 @@ export function editTaskDialogSize(phone = matchMedia('(max-width: 599px)').matc
     MatButtonToggleModule,
     MatChipsModule,
     MatIconModule,
-    MatDatepickerModule
+    MatDatepickerModule,
+    CdkDropList,
+    CdkDrag,
+    CdkDragHandle
   ],
   templateUrl: './edit-task-dialog.component.html',
   styleUrl: './edit-task-dialog.component.scss',
@@ -65,6 +79,13 @@ export class EditTaskDialogComponent {
   protected readonly due = computed(() => dueInfo(this.task, new Date(), this.i18n.language()));
 
   protected readonly saving = signal(false);
+  protected readonly subtaskTitleMax = SUBTASK_TITLE_MAX;
+  private nextKey = 0;
+  protected readonly checklist = signal<ChecklistRow[]>(
+    (this.task.subtasks ?? []).map(({ id, title, completed }) => ({ key: this.nextKey++, id, title, completed }))
+  );
+  protected readonly checklistFull = computed(() => this.checklist().length >= MAX_SUBTASKS);
+  private readonly itemInputs = viewChildren<ElementRef<HTMLInputElement>>('itemInput');
   protected readonly editForm = inject(NonNullableFormBuilder).group({
     title: [this.task.title, [Validators.required, Validators.maxLength(100)]],
     description: [this.task.description ?? '', Validators.maxLength(400)],
@@ -94,6 +115,53 @@ export class EditTaskDialogComponent {
       });
   }
 
+  addItem(input: HTMLInputElement): void {
+    const title = input.value.trim();
+    if (!title || this.checklistFull()) {
+      return;
+    }
+    this.checklist.update(rows => [...rows, { key: this.nextKey++, title, completed: false }]);
+    input.value = '';
+  }
+
+  updateItem(index: number, changes: Partial<ChecklistRow>): void {
+    this.checklist.update(rows => rows.map((row, i) => (i === index ? { ...row, ...changes } : row)));
+  }
+
+  removeItem(index: number): void {
+    this.checklist.update(rows => rows.filter((_, i) => i !== index));
+  }
+
+  dropItem(event: CdkDragDrop<ChecklistRow[]>): void {
+    this.moveItem(event.previousIndex, event.currentIndex);
+  }
+
+  /** In an item's field: Enter stays in the dialog, Alt+Up/Down moves the item (dragging without a mouse). */
+  onItemKey(event: KeyboardEvent, index: number): void {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      return;
+    }
+    const step = event.altKey ? { ArrowUp: -1, ArrowDown: 1 }[event.key] : undefined;
+    const target = index + (step ?? 0);
+    if (!step || target < 0 || target >= this.checklist().length) {
+      return;
+    }
+    event.preventDefault();
+    this.moveItem(index, target);
+    // Keep the focus on the moved item once its row is in the new place
+    queueMicrotask(() => this.itemInputs()[target]?.nativeElement.focus());
+  }
+
+  private moveItem(from: number, to: number): void {
+    if (from === to) {
+      return;
+    }
+    const rows = [...this.checklist()];
+    moveItemInArray(rows, from, to);
+    this.checklist.set(rows);
+  }
+
   onSubmit(): void {
     if (this.editForm.invalid || this.saving()) {
       return;
@@ -108,7 +176,11 @@ export class EditTaskDialogComponent {
         completed,
         dueDate: toIsoDate(dueDate),
         priority,
-        labelIds
+        labelIds,
+        // Rows left blank are dropped, as if removed
+        subtasks: this.checklist()
+          .filter(row => row.title.trim())
+          .map(({ id, title, completed }) => ({ id, title: title.trim(), completed }))
       })
       .pipe(finalize(() => this.saving.set(false)))
       .subscribe({

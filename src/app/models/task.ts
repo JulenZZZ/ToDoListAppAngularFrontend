@@ -13,11 +13,23 @@ export interface Task {
   priority: Priority;
   /** Ids of the user's labels on this task. */
   labelIds: number[];
+  /** The task's checklist, first to last. */
+  subtasks: Subtask[];
 }
 
-/** Body for creating a task: the API assigns the id and the owner. */
-export type NewTask = Pick<Task, 'title' | 'description' | 'dueDate'> & Partial<Pick<Task, 'priority' | 'labelIds'>>;
+export interface Subtask {
+  id: number;
+  title: string;
+  completed: boolean;
+}
 
-/** Body for updating a task. Without priority or labelIds, the task keeps the ones it has. */
+/** A checklist item sent with a task: without an id it is new, and items left out are removed. */
+export type SubtaskInput = Pick<Subtask, 'title' | 'completed'> & { id?: number };
+
+/** Body for creating a task: the API assigns the id and the owner. */
+export type NewTask = Pick<Task, 'title' | 'description' | 'dueDate'> &
+  Partial<Pick<Task, 'priority' | 'labelIds'>> & { subtasks?: SubtaskInput[] };
+
+/** Body for updating a task. Without priority, labelIds or subtasks, the task keeps the ones it has. */
 export type TaskChanges = Pick<Task, 'title' | 'description' | 'completed' | 'dueDate'> &
-  Partial<Pick<Task, 'priority' | 'labelIds'>>;
+  Partial<Pick<Task, 'priority' | 'labelIds'>> & { subtasks?: SubtaskInput[] };

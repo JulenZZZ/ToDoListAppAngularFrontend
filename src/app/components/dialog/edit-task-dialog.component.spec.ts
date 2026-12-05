@@ -17,7 +17,7 @@ describe('EditTaskDialogComponent', () => {
 
   function setUp(data: Task) {
     const tasks = jasmine.createSpyObj<TaskService>('TaskService', ['updateTask']);
-    tasks.updateTask.and.callFake((_id, changes) => of({ ...data, ...changes }));
+    tasks.updateTask.and.callFake((_id, changes) => of({ ...data, ...changes, subtasks: data.subtasks }));
     TestBed.configureTestingModule({
       imports: [EditTaskDialogComponent],
       providers: [
@@ -111,7 +111,8 @@ describe('EditTaskDialogComponent', () => {
       completed: false,
       dueDate: null,
       priority: 0,
-      labelIds: []
+      labelIds: [],
+      subtasks: []
     });
     expect(dialogRef.close).toHaveBeenCalledWith(updated);
   });
@@ -143,5 +144,75 @@ describe('EditTaskDialogComponent', () => {
     const changes = tasks.updateTask.calls.mostRecent().args[1];
     expect(changes.priority).toBe(3);
     expect(changes.labelIds).toEqual([10, 11]);
+  });
+
+  describe('checklist', () => {
+    const withChecklist = () =>
+      setUp(
+        mockTask({
+          id: 9,
+          subtasks: [
+            { id: 1, title: 'Tickets', completed: true },
+            { id: 2, title: 'Hotel', completed: false }
+          ]
+        })
+      );
+    const rows = (page: HTMLElement) =>
+      Array.from(page.querySelectorAll<HTMLInputElement>('.item-input')).map(input => input.value);
+    const sent = (tasks: jasmine.SpyObj<TaskService>) => tasks.updateTask.calls.mostRecent().args[1].subtasks;
+
+    it('adds items with Enter and saves the whole list, new items without an id', () => {
+      const { tasks, fixture, page } = withChecklist();
+      expect(rows(page)).toEqual(['Tickets', 'Hotel']);
+
+      const input = page.querySelector<HTMLInputElement>('.new-item-field input')!;
+      input.value = '  Pack  ';
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      fixture.detectChanges();
+      expect(rows(page)).toEqual(['Tickets', 'Hotel', 'Pack']);
+      expect(input.value).toBe('');
+
+      fixture.componentInstance.onSubmit();
+      expect(sent(tasks)).toEqual([
+        { id: 1, title: 'Tickets', completed: true },
+        { id: 2, title: 'Hotel', completed: false },
+        { id: undefined, title: 'Pack', completed: false }
+      ]);
+    });
+
+    it('renames, removes and drops blank items', () => {
+      const { tasks, fixture, page } = withChecklist();
+      const [tickets, hotel] = Array.from(page.querySelectorAll<HTMLInputElement>('.item-input'));
+      hotel.value = 'Book hotel';
+      hotel.dispatchEvent(new Event('input'));
+      tickets.value = '   ';
+      tickets.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      fixture.componentInstance.onSubmit();
+      expect(sent(tasks)).toEqual([{ id: 2, title: 'Book hotel', completed: false }]);
+
+      page.querySelector<HTMLButtonElement>('button[aria-label="Remove Book hotel"]')!.click();
+      fixture.detectChanges();
+      expect(rows(page)).toEqual(['   ']);
+    });
+
+    it('moves an item with Alt and the arrow keys', () => {
+      const { tasks, fixture, page } = withChecklist();
+      const hotel = page.querySelectorAll<HTMLInputElement>('.item-input')[1];
+
+      hotel.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', altKey: true }));
+      fixture.detectChanges();
+      expect(rows(page)).toEqual(['Hotel', 'Tickets']);
+
+      fixture.componentInstance.onSubmit();
+      expect(sent(tasks)!.map(item => item.id)).toEqual([2, 1]);
+    });
+
+    it('stops adding at 50 items', () => {
+      const many = Array.from({ length: 50 }, (_, i) => ({ id: i + 1, title: `Item ${i}`, completed: false }));
+      const { page } = setUp(mockTask({ id: 10, subtasks: many }));
+      expect(page.querySelector<HTMLInputElement>('.new-item-field input')!.disabled).toBeTrue();
+      expect(page.textContent).toContain('A task can have up to 50 subtasks.');
+    });
   });
 });

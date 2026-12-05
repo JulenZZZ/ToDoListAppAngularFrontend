@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { environment } from '../../enviroments/enviroments.prod';
-import { NewTask, Task, TaskChanges } from '../models/task';
+import { NewTask, Subtask, Task, TaskChanges } from '../models/task';
 
 @Injectable({
   providedIn: 'root'
@@ -25,6 +25,11 @@ export class TaskService {
 
   updateTask(id: number, changes: TaskChanges): Observable<Task> {
     return this.http.put<Task>(`${this.apiUrl}/${id}`, changes);
+  }
+
+  /** Ticks or unticks one checklist item, without sending the whole task. */
+  setSubtaskState(taskId: number, subtaskId: number, completed: boolean): Observable<Subtask> {
+    return this.http.put<Subtask>(`${this.apiUrl}/${taskId}/subtasks/${subtaskId}`, { completed });
   }
 
   /** Saves the user's order: the ids of their tasks, first to last. */

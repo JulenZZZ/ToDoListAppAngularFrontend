@@ -87,6 +87,43 @@
       </button>
     </div>
 
+    <div class="field-group checklist">
+      <span class="group-title" id="edit-checklist-title">{{ t.checklist }}</span>
+      @if (checklist().length) {
+        <ul class="checklist-items" cdkDropList cdkDropListLockAxis="y" (cdkDropListDropped)="dropItem($event)"
+          aria-labelledby="edit-checklist-title">
+          @for (row of checklist(); track row.key; let i = $index) {
+            <li class="checklist-item" cdkDrag>
+              <mat-icon class="drag-handle" cdkDragHandle [attr.title]="t.reorderItem" aria-hidden="true">drag_indicator</mat-icon>
+              <mat-checkbox [checked]="row.completed" (change)="updateItem(i, { completed: $event.checked })"
+                [aria-label]="t.itemDone(i + 1)"></mat-checkbox>
+              <input #itemInput class="item-input" [class.done]="row.completed" [value]="row.title"
+                [attr.maxlength]="subtaskTitleMax" [attr.aria-label]="t.itemTitle(i + 1)" [attr.aria-description]="t.reorderItem"
+                (input)="updateItem(i, { title: itemInput.value })" (keydown)="onItemKey($event, i)" />
+              <button mat-icon-button type="button" (click)="removeItem(i)"
+                [attr.aria-label]="t.removeItem(row.title.trim() || t.itemTitle(i + 1))">
+                <mat-icon>close</mat-icon>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+      <div class="add-item">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="new-item-field">
+          <mat-label>{{ t.newItem }}</mat-label>
+          <input matInput #newItem [attr.maxlength]="subtaskTitleMax" [disabled]="checklistFull()" autocomplete="off"
+            (keydown.enter)="$event.preventDefault(); addItem(newItem)" />
+        </mat-form-field>
+        <button mat-icon-button type="button" [disabled]="checklistFull()" [attr.aria-label]="t.addItem"
+          (click)="addItem(newItem); newItem.focus()">
+          <mat-icon>add</mat-icon>
+        </button>
+      </div>
+      @if (checklistFull()) {
+        <span class="hint">{{ t.checklistFull }}</span>
+      }
+    </div>
+
     <mat-checkbox formControlName="completed">
       <span class="ml-1">{{ t.completed }}</span>
     </mat-checkbox>

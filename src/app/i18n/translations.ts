@@ -60,7 +60,8 @@ const en = {
     saveLabel: 'Could not save the label.',
     deleteLabel: 'Could not delete the label.',
     duplicateLabel: 'You already have a label with that name.',
-    tooManyLabels: 'You have reached the limit of 50 labels.'
+    tooManyLabels: 'You have reached the limit of 50 labels.',
+    saveSubtask: 'Could not save the subtask.'
   },
   landing: {
     heading: 'Your Free & Smart Task Manager',
@@ -161,7 +162,8 @@ const en = {
     noLabelsYet: 'No labels yet. Create them from "Manage labels".',
     noPendingFiltered: 'No pending tasks match the filters.',
     noCompletedFiltered: 'No completed tasks match the filters.',
-    priorityChip: { 1: 'Low priority', 2: 'Medium priority', 3: 'High priority' } as Record<1 | 2 | 3, string>
+    priorityChip: { 1: 'Low priority', 2: 'Medium priority', 3: 'High priority' } as Record<1 | 2 | 3, string>,
+    checklist: (done: number, total: number) => `Subtasks: ${done} of ${total} done`
   },
   editDialog: {
     title: 'Edit Task',
@@ -178,7 +180,15 @@ const en = {
     priorities: { none: 'None', low: 'Low', medium: 'Medium', high: 'High' },
     labels: 'Labels',
     noLabels: 'You have no labels yet.',
-    manageLabels: 'Manage labels'
+    manageLabels: 'Manage labels',
+    checklist: 'Subtasks',
+    addItem: 'Add subtask',
+    newItem: 'New subtask',
+    itemTitle: (n: number) => `Subtask ${n}`,
+    itemDone: (n: number) => `Subtask ${n} done`,
+    removeItem: (title: string) => `Remove ${title}`,
+    reorderItem: 'Drag to reorder, or press Alt+Up/Down in its field',
+    checklistFull: 'A task can have up to 50 subtasks.'
   },
   labels: {
     title: 'Labels',
@@ -428,7 +438,8 @@ const es: Translations = {
     saveLabel: 'No se ha podido guardar la etiqueta.',
     deleteLabel: 'No se ha podido borrar la etiqueta.',
     duplicateLabel: 'Ya tienes una etiqueta con ese nombre.',
-    tooManyLabels: 'Has llegado al límite de 50 etiquetas.'
+    tooManyLabels: 'Has llegado al límite de 50 etiquetas.',
+    saveSubtask: 'No se ha podido guardar la subtarea.'
   },
   landing: {
     heading: 'Tu gestor de tareas gratuito e inteligente',
@@ -529,7 +540,8 @@ const es: Translations = {
     noLabelsYet: 'Aún no tienes etiquetas. Créalas en "Gestionar etiquetas".',
     noPendingFiltered: 'Ninguna tarea pendiente coincide con los filtros.',
     noCompletedFiltered: 'Ninguna tarea completada coincide con los filtros.',
-    priorityChip: { 1: 'Prioridad baja', 2: 'Prioridad media', 3: 'Prioridad alta' }
+    priorityChip: { 1: 'Prioridad baja', 2: 'Prioridad media', 3: 'Prioridad alta' },
+    checklist: (done, total) => `Subtareas: ${done} de ${total} hechas`
   },
   editDialog: {
     title: 'Editar tarea',
@@ -546,7 +558,15 @@ const es: Translations = {
     priorities: { none: 'Ninguna', low: 'Baja', medium: 'Media', high: 'Alta' },
     labels: 'Etiquetas',
     noLabels: 'Aún no tienes etiquetas.',
-    manageLabels: 'Gestionar etiquetas'
+    manageLabels: 'Gestionar etiquetas',
+    checklist: 'Subtareas',
+    addItem: 'Añadir subtarea',
+    newItem: 'Nueva subtarea',
+    itemTitle: n => `Subtarea ${n}`,
+    itemDone: n => `Subtarea ${n} hecha`,
+    removeItem: title => `Quitar ${title}`,
+    reorderItem: 'Arrastra para reordenar, o pulsa Alt+Arriba/Abajo en su campo',
+    checklistFull: 'Una tarea puede tener hasta 50 subtareas.'
   },
   labels: {
     title: 'Etiquetas',
@@ -794,7 +814,8 @@ const pl: Translations = {
     saveLabel: 'Nie udało się zapisać etykiety.',
     deleteLabel: 'Nie udało się usunąć etykiety.',
     duplicateLabel: 'Masz już etykietę o tej nazwie.',
-    tooManyLabels: 'Osiągnięto limit 50 etykiet.'
+    tooManyLabels: 'Osiągnięto limit 50 etykiet.',
+    saveSubtask: 'Nie udało się zapisać podzadania.'
   },
   landing: {
     heading: 'Twój darmowy i inteligentny menedżer zadań',
@@ -895,7 +916,8 @@ const pl: Translations = {
     noLabelsYet: 'Nie masz jeszcze etykiet. Utwórz je w „Zarządzaj etykietami”.',
     noPendingFiltered: 'Żadne zadanie do zrobienia nie pasuje do filtrów.',
     noCompletedFiltered: 'Żadne ukończone zadanie nie pasuje do filtrów.',
-    priorityChip: { 1: 'Niski priorytet', 2: 'Średni priorytet', 3: 'Wysoki priorytet' }
+    priorityChip: { 1: 'Niski priorytet', 2: 'Średni priorytet', 3: 'Wysoki priorytet' },
+    checklist: (done, total) => `Podzadania: ${done} z ${total} zrobione`
   },
   editDialog: {
     title: 'Edytuj zadanie',
@@ -912,7 +934,15 @@ const pl: Translations = {
     priorities: { none: 'Brak', low: 'Niski', medium: 'Średni', high: 'Wysoki' },
     labels: 'Etykiety',
     noLabels: 'Nie masz jeszcze etykiet.',
-    manageLabels: 'Zarządzaj etykietami'
+    manageLabels: 'Zarządzaj etykietami',
+    checklist: 'Podzadania',
+    addItem: 'Dodaj podzadanie',
+    newItem: 'Nowe podzadanie',
+    itemTitle: n => `Podzadanie ${n}`,
+    itemDone: n => `Podzadanie ${n} zrobione`,
+    removeItem: title => `Usuń ${title}`,
+    reorderItem: 'Przeciągnij, aby zmienić kolejność, lub naciśnij Alt+Góra/Dół w jego polu',
+    checklistFull: 'Zadanie może mieć do 50 podzadań.'
   },
   labels: {
     title: 'Etykiety',

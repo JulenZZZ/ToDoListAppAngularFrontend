@@ -25,7 +25,10 @@ describe('CardsComponent', () => {
     tasks.getTasksByUser.and.returnValue(of(MOCK_TASKS));
     tasks.deleteTask.and.returnValue(of(undefined));
     tasks.reorderTasks.and.returnValue(of(undefined));
-    tasks.updateTask.and.callFake((id, changes) => of({ ...MOCK_TASKS.find(t => t.id === id)!, ...changes }));
+    tasks.updateTask.and.callFake((id, changes) => {
+      const task = MOCK_TASKS.find(t => t.id === id)!;
+      return of({ ...task, ...changes, subtasks: task.subtasks });
+    });
     localStorage.removeItem(SORT_MODE_KEY);
     snackBar = {
       open: jasmine.createSpy('open').and.callFake(() => {
@@ -126,7 +129,7 @@ describe('CardsComponent', () => {
     }
 
     it('sends the chosen due date when adding a task', () => {
-      tasks.createTask.and.callFake(body => of(mockTask({ id: 9, ...body })));
+      tasks.createTask.and.callFake(body => of(mockTask({ id: 9, ...body, subtasks: [] })));
 
       typeInto(page(), 'title', 'Renew passport');
       typeInto(page(), 'dueDate', '12/24/2026');
@@ -344,6 +347,64 @@ describe('CardsComponent', () => {
       openFilters();
       clickOption('Medium');
       expect(page().textContent).toContain('No pending tasks match the filters.');
+    });
+  });
+
+  describe('checklist', () => {
+    beforeEach(() => {
+      tasks.getTasksByUser.and.returnValue(
+        of([
+          mockTask({
+            id: 1,
+            title: 'Trip',
+            subtasks: [
+              { id: 5, title: 'Tickets', completed: true },
+              { id: 6, title: 'Hotel', completed: false }
+            ]
+          }),
+          mockTask({ id: 2, title: 'Call the dentist', description: '' })
+        ])
+      );
+      tasks.setSubtaskState = jasmine.createSpy('setSubtaskState');
+      fixture = TestBed.createComponent(CardsComponent);
+      fixture.detectChanges();
+    });
+
+    const summary = () => page().querySelector<HTMLButtonElement>('app-task-checklist .summary')!;
+    const boxes = () => Array.from(page().querySelectorAll<HTMLInputElement>('app-task-checklist input[type="checkbox"]'));
+
+    it('shows the progress only on cards with a checklist, and opens the list', () => {
+      expect(page().querySelectorAll('app-task-checklist').length).toBe(1);
+      expect(summary().getAttribute('aria-label')).toBe('Subtasks: 1 of 2 done');
+      expect(summary().getAttribute('aria-expanded')).toBe('false');
+      expect(boxes().length).toBe(0);
+
+      summary().click();
+      fixture.detectChanges();
+      expect(summary().getAttribute('aria-expanded')).toBe('true');
+      expect(boxes().map(box => box.checked)).toEqual([true, false]);
+    });
+
+    it('ticks an item at once and unticks it if saving fails', () => {
+      tasks.setSubtaskState.and.returnValue(of({ id: 6, title: 'Hotel', completed: true }));
+      summary().click();
+      fixture.detectChanges();
+
+      boxes()[1].click();
+      fixture.detectChanges();
+      expect(tasks.setSubtaskState).toHaveBeenCalledOnceWith(1, 6, true);
+      expect(summary().getAttribute('aria-label')).toBe('Subtasks: 2 of 2 done');
+
+      tasks.setSubtaskState.and.returnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+      boxes()[0].click();
+      fixture.detectChanges();
+      expect(boxes().map(box => box.checked)).toEqual([true, true]);
+      expect(snackBar.open).toHaveBeenCalledWith('Could not save the subtask.', 'Close', jasmine.any(Object));
+    });
+
+    it('finds tasks by the text of their subtasks', () => {
+      search('hotel');
+      expect(titles()).toEqual(['Trip']);
     });
   });
 });

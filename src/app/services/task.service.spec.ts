@@ -33,6 +33,11 @@ describe('TaskService', () => {
     service.updateTask(7, { title: 'T', description: 'D', completed: true, dueDate: null }).subscribe();
     expect(http.expectOne(`${api}/7`).request.method).toBe('PUT');
 
+    service.setSubtaskState(7, 4, true).subscribe();
+    const tick = http.expectOne(`${api}/7/subtasks/4`);
+    expect(tick.request.method).toBe('PUT');
+    expect(tick.request.body).toEqual({ completed: true });
+
     service.reorderTasks([3, 1, 2]).subscribe();
     const order = http.expectOne(`${api}/order`);
     expect(order.request.method).toBe('PUT');

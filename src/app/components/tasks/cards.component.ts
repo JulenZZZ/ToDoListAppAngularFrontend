@@ -37,6 +37,7 @@ import {
   EditTaskDialogData,
   editTaskDialogSize
 } from '../dialog/edit-task-dialog.component';
+import { TaskChecklistComponent, SubtaskToggle } from './task-checklist.component';
 import { TaskFiltersComponent } from './task-filters.component';
 
 /** How long the "Undo" button stays available after deleting a task. */
@@ -75,7 +76,8 @@ function normalize(text: string): string {
     MatButtonToggleModule,
     CdkDropList,
     CdkDrag,
-    TaskFiltersComponent
+    TaskFiltersComponent,
+    TaskChecklistComponent
   ],
   templateUrl: './cards.component.html',
   styleUrl: './cards.component.scss',
@@ -116,7 +118,7 @@ export class CardsComponent {
       if (labelIds.length && !labelIds.some(id => task.labelIds?.includes(id))) {
         return false;
       }
-      const text = normalize(`${task.title} ${task.description ?? ''}`);
+      const text = normalize([task.title, task.description ?? '', ...(task.subtasks ?? []).map(s => s.title)].join(' '));
       return terms.every(term => text.includes(term));
     });
   });
@@ -276,6 +278,23 @@ export class CardsComponent {
 
     // Sorted by due date, the drop position means nothing: the task goes first in the user's order
     this.move(task, toCompleted, !toCompleted && this.sortMode() === 'dueDate' ? 0 : event.currentIndex);
+  }
+
+  /** Ticks a checklist item on the card at once, and unticks it again if saving fails. */
+  toggleSubtask(task: Task, { subtask, completed }: SubtaskToggle): void {
+    const setState = (state: boolean) =>
+      this.tasks.update(tasks =>
+        tasks.map(t =>
+          t.id === task.id ? { ...t, subtasks: t.subtasks.map(s => (s.id === subtask.id ? { ...s, completed: state } : s)) } : t
+        )
+      );
+    setState(completed);
+    this.taskService.setSubtaskState(task.id, subtask.id, completed).subscribe({
+      error: (error: unknown) => {
+        setState(!completed);
+        this.notify(this.i18n.t().errors.saveSubtask, error);
+      }
+    });
   }
 
   /** The checkbox on each card: the keyboard-friendly way to complete or reopen a task. */

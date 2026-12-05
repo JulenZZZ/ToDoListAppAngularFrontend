@@ -166,3 +166,75 @@ mat-checkbox {
 .manage-labels {
   margin-left: -0.5rem;
 }
+
+.checklist {
+  align-items: stretch;
+}
+
+.checklist-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checklist-item {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container-high);
+
+  & + & {
+    margin-top: 0.25rem;
+  }
+
+  &.cdk-drag-preview {
+    box-shadow: var(--mat-sys-level3);
+  }
+
+  &.cdk-drag-placeholder {
+    opacity: 0.4;
+  }
+}
+
+.cdk-drop-list-dragging .checklist-item:not(.cdk-drag-placeholder) {
+  transition: transform 200ms ease;
+}
+
+.drag-handle {
+  flex: none;
+  margin-left: 0.25rem;
+  cursor: grab;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.item-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.4rem 0.25rem;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  color: inherit;
+  font: inherit;
+
+  &:focus {
+    outline: none;
+    border-bottom-color: var(--mat-sys-primary);
+  }
+
+  &.done {
+    text-decoration: line-through;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.add-item {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.new-item-field {
+  flex: 1;
+}
