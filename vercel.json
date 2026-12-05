@@ -1,5 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist/to-do-list-app/browser",
   "rewrites": [
     {
       "source": "/api/:path*",
