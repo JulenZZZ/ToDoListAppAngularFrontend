@@ -7,7 +7,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "test:ci": "ng test --watch=false --browsers=ChromeHeadlessCI --no-progress"
+    "test:ci": "ng test --watch=false --browsers=ChromeHeadlessCI --no-progress",
+    "check:icons": "node scripts/check-icons.mjs"
   },
   "private": true,
   "dependencies": {
