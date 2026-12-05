@@ -1,9 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatSnackBar, MatSnackBarDismiss } from '@angular/material/snack-bar';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { of, Subject, throwError } from 'rxjs';
+import { UserInfo } from '../../models/auth';
+import { AuthService } from '../../services/auth.service';
 import { LabelService } from '../../services/label.service';
+import { LanguageService } from '../../services/language.service';
 import { TaskService } from '../../services/task.service';
 import { Task } from '../../models/task';
 import { toIsoDate } from '../../shared/due-date';
@@ -19,6 +23,7 @@ describe('CardsComponent', () => {
   let snackBar: { open: jasmine.Spy };
   let dismissed: Subject<MatSnackBarDismiss>;
   let fixture: ComponentFixture<CardsComponent>;
+  const user = signal<Partial<UserInfo> | null>(null);
 
   beforeEach(() => {
     tasks = jasmine.createSpyObj<TaskService>('TaskService', ['getTasksByUser', 'deleteTask', 'createTask', 'updateTask', 'reorderTasks']);
@@ -30,6 +35,7 @@ describe('CardsComponent', () => {
       return of({ ...task, ...changes, subtasks: task.subtasks });
     });
     localStorage.removeItem(SORT_MODE_KEY);
+    user.set(null);
     snackBar = {
       open: jasmine.createSpy('open').and.callFake(() => {
         dismissed = new Subject<MatSnackBarDismiss>();
@@ -44,6 +50,7 @@ describe('CardsComponent', () => {
         provideLocaleDateAdapter(),
         { provide: TaskService, useValue: tasks },
         { provide: LabelService, useValue: mockLabelService() },
+        { provide: AuthService, useValue: { user } },
         { provide: MatSnackBar, useValue: snackBar }
       ]
     });
@@ -452,6 +459,45 @@ describe('CardsComponent', () => {
         completed: false,
         subtasks: [{ id: 4, title: 'Balcony', completed: true }]
       });
+    });
+  });
+
+  describe('demo', () => {
+    const sample = mockTask({
+      id: 1,
+      title: 'Preparar la presentación',
+      description: 'Diapositivas del jueves',
+      subtasks: [{ id: 5, title: 'Ensayar', completed: false }]
+    });
+    const own = mockTask({ id: 2, title: 'Mi tarea', description: 'Mía' });
+
+    beforeEach(() => {
+      tasks.getTasksByUser.and.returnValue(of([sample, own]));
+    });
+
+    function show(isDemo: boolean) {
+      user.set({ isDemo });
+      fixture = TestBed.createComponent(CardsComponent);
+      fixture.detectChanges();
+    }
+
+    it('shows the sample tasks in the current language and leaves the others alone', () => {
+      show(true);
+      expect(titles()).toEqual(['Prepare the presentation', 'Mi tarea']);
+      expect(page().textContent).toContain('Slides for Thursday');
+
+      TestBed.inject(LanguageService).language.set('pl');
+      fixture.detectChanges();
+      expect(titles()).toEqual(['Przygotować prezentację', 'Mi tarea']);
+      page().querySelector<HTMLButtonElement>('app-task-checklist .summary')!.click();
+      fixture.detectChanges();
+      expect(page().querySelector('app-task-checklist li')?.textContent?.trim()).toBe('Przećwiczyć');
+      TestBed.inject(LanguageService).language.set('en');
+    });
+
+    it('does not translate the tasks of real accounts', () => {
+      show(false);
+      expect(titles()).toEqual(['Preparar la presentación', 'Mi tarea']);
     });
   });
 });

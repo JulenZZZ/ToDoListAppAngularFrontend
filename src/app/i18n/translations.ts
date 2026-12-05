@@ -231,6 +231,18 @@ const en = {
     cancel: 'Cancel',
     done: 'Done'
   },
+  /** The demo's sample content, exactly as the API creates it (DemoService): shown in the user's language. */
+  demo: {
+    labels: { personal: 'Personal', work: 'Work', errands: 'Errands' },
+    tasks: {
+      passport: { title: 'Renew passport', description: 'Book an appointment at the office' },
+      fruit: { title: 'Buy fruit', description: 'Apples, bananas and oranges' },
+      presentation: { title: 'Prepare the presentation', description: 'Slides for Thursday' },
+      grandma: { title: 'Call grandma', description: '' },
+      rent: { title: 'Pay rent', description: '' }
+    },
+    subtasks: { outline: 'Write the outline', slides: 'Make the slides', rehearse: 'Rehearse' }
+  },
   due: {
     overdue: (date: string) => `Overdue · ${date}`,
     today: 'Due today',
@@ -622,6 +634,17 @@ const es: Translations = {
     cancel: 'Cancelar',
     done: 'Listo'
   },
+  demo: {
+    labels: { personal: 'Personal', work: 'Trabajo', errands: 'Recados' },
+    tasks: {
+      passport: { title: 'Renovar el pasaporte', description: 'Pedir cita en la comisaría' },
+      fruit: { title: 'Comprar fruta', description: 'Manzanas, plátanos y naranjas' },
+      presentation: { title: 'Preparar la presentación', description: 'Diapositivas del jueves' },
+      grandma: { title: 'Llamar a la abuela', description: '' },
+      rent: { title: 'Pagar el alquiler', description: '' }
+    },
+    subtasks: { outline: 'Escribir el guion', slides: 'Hacer las diapositivas', rehearse: 'Ensayar' }
+  },
   due: {
     overdue: date => `Vencida · ${date}`,
     today: 'Vence hoy',
@@ -1010,6 +1033,17 @@ const pl: Translations = {
     save: 'Zapisz',
     cancel: 'Anuluj',
     done: 'Gotowe'
+  },
+  demo: {
+    labels: { personal: 'Osobiste', work: 'Praca', errands: 'Sprawy' },
+    tasks: {
+      passport: { title: 'Odnowić paszport', description: 'Umówić wizytę w urzędzie' },
+      fruit: { title: 'Kupić owoce', description: 'Jabłka, banany i pomarańcze' },
+      presentation: { title: 'Przygotować prezentację', description: 'Slajdy na czwartek' },
+      grandma: { title: 'Zadzwonić do babci', description: '' },
+      rent: { title: 'Zapłacić czynsz', description: '' }
+    },
+    subtasks: { outline: 'Napisać scenariusz', slides: 'Zrobić slajdy', rehearse: 'Przećwiczyć' }
   },
   due: {
     overdue: date => `Po terminie · ${date}`,

@@ -24,9 +24,11 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Label } from '../../models/label';
 import { Priority, Task } from '../../models/task';
+import { AuthService } from '../../services/auth.service';
 import { LabelService } from '../../services/label.service';
 import { LanguageService } from '../../services/language.service';
 import { TaskService } from '../../services/task.service';
+import { localizeDemoTask } from '../../shared/demo-content';
 import { byDueDate, dueInfo, formatDueDate, toIsoDate } from '../../shared/due-date';
 import { errorMessage } from '../../shared/http-error';
 import { byPriority } from '../../shared/priority';
@@ -89,6 +91,7 @@ function normalize(text: string): string {
 export class CardsComponent {
   private readonly taskService = inject(TaskService);
   private readonly labelService = inject(LabelService);
+  private readonly auth = inject(AuthService);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
   protected readonly i18n = inject(LanguageService);
@@ -107,11 +110,21 @@ export class CardsComponent {
   protected readonly priorityFilter = signal<Priority[]>([]);
   protected readonly labelFilter = signal<number[]>([]);
 
+  /** The tasks as shown: in a demo, the sample tasks in the current language, like the rest of the app. */
+  private readonly shownTasks = computed(() => {
+    const tasks = this.tasks();
+    if (!this.auth.user()?.isDemo) {
+      return tasks;
+    }
+    const demo = this.i18n.t().demo;
+    return tasks.map(task => localizeDemoTask(task, demo));
+  });
+
   protected readonly visibleTasks = computed(() => {
     const terms = normalize(this.query()).split(/\s+/).filter(Boolean);
     const priorities = this.priorityFilter();
     const labelIds = this.labelFilter();
-    return this.tasks().filter(task => {
+    return this.shownTasks().filter(task => {
       if (priorities.length && !priorities.includes(task.priority ?? 0)) {
         return false;
       }

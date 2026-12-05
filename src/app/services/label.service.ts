@@ -3,6 +3,9 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { map, Observable, tap } from 'rxjs';
 import { environment } from '../../enviroments/enviroments.prod';
 import { Label, LabelChanges } from '../models/label';
+import { demoLabelName } from '../shared/demo-content';
+import { AuthService } from './auth.service';
+import { LanguageService } from './language.service';
 
 /** The user's labels, shared by the task list, its filters and the edit dialog. */
 @Injectable({
@@ -10,11 +13,28 @@ import { Label, LabelChanges } from '../models/label';
 })
 export class LabelService {
   private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
+  private readonly i18n = inject(LanguageService);
   private readonly apiUrl = `${environment.apiUrl}/api/labels`;
   private readonly all = signal<Label[]>([]);
 
-  /** Sorted by name, as the API returns them. */
-  readonly labels = this.all.asReadonly();
+  /**
+   * Sorted by name. In a demo, the sample labels the user has not renamed show in the current language,
+   * like the rest of the app; the API keeps them as the demo made them.
+   */
+  readonly labels = computed(() => {
+    const labels = this.all();
+    if (!this.auth.user()?.isDemo) {
+      return labels;
+    }
+    const demo = this.i18n.t().demo;
+    return sortByName(
+      labels.map(label => {
+        const name = demoLabelName(label.name, demo);
+        return name === label.name ? label : { ...label, name };
+      })
+    );
+  });
   readonly byId = computed(() => new Map(this.labels().map(label => [label.id, label])));
 
   load(): Observable<Label[]> {
@@ -41,5 +61,5 @@ export class LabelService {
 }
 
 function sortByName(labels: Label[]): Label[] {
-  return labels.sort((a, b) => a.name.localeCompare(b.name));
+  return [...labels].sort((a, b) => a.name.localeCompare(b.name));
 }
