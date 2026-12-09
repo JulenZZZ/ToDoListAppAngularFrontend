@@ -79,8 +79,8 @@ import { errorMessage } from '../../shared/http-error';
             <p class="hint">{{ t.noHistory }}</p>
           } @else {
             <div class="chart" role="list" aria-labelledby="per-week">
-              @for (week of weeks(); track week.start; let last = $last) {
-                <div class="week" role="listitem" tabindex="0" [attr.aria-label]="t.weekBar(week.label, week.count)">
+              @for (week of weeks(); track week.start; let last = $last, i = $index) {
+                <div class="week" role="listitem" [style.--i]="i" tabindex="0" [attr.aria-label]="t.weekBar(week.label, week.count)">
                   <span class="tip" aria-hidden="true">{{ t.weekBar(week.label, week.count) }}</span>
                   <div class="plot" aria-hidden="true">
                     @if (last || week.count === peak()) {

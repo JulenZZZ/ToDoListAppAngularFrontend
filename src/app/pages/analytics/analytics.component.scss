@@ -82,12 +82,6 @@
   color: var(--mat-sys-on-surface-variant);
 }
 
-// Narrow screens: every other date, so they don't run into each other
-@media (max-width: 599px) {
-  .week:nth-child(odd) .axis {
-    visibility: hidden;
-  }
-}
 
 .tip {
   display: none;
@@ -115,4 +109,24 @@
   left: auto;
   right: 0;
   transform: none;
+}
+
+// Narrow screens: every other date, so they don't run into each other, and a tip as wide as the chart,
+// over it, since one centered on a thin bar would go off the screen (--i is the week's place, from 0)
+@media (max-width: 599px) {
+  .week:nth-child(odd) .axis {
+    visibility: hidden;
+  }
+
+  .week .tip,
+  .week:first-child .tip,
+  .week:last-child .tip {
+    left: calc(var(--i) * (-100% - 2px));
+    right: auto;
+    width: calc(1200% + 22px);
+    box-sizing: border-box;
+    transform: none;
+    white-space: normal;
+    text-align: center;
+  }
 }
