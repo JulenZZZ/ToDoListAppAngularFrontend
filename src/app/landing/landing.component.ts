@@ -8,7 +8,10 @@ import { AuthService } from '../services/auth.service';
 import { LanguageService } from '../services/language.service';
 
 /** One per feature in the translations, in the same order. */
-const FEATURE_ICONS = ['check_circle', 'speed', 'event', 'cloud_done', 'lock', 'download', 'translate', 'dark_mode', 'install_mobile'];
+const FEATURE_ICONS = [
+  'check_circle', 'speed', 'event', 'label', 'checklist', 'local_fire_department',
+  'cloud_done', 'lock', 'download', 'translate', 'dark_mode', 'install_mobile'
+];
 
 @Component({
   selector: 'app-landing',

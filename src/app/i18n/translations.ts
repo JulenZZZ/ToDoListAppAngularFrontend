@@ -75,6 +75,9 @@ const en = {
       { title: '100% Free', description: 'No subscriptions, no ads. Manage your tasks without limits or fees.' },
       { title: 'Fast & Simple', description: 'Clean interface and intuitive design. Add, edit, or complete tasks in seconds.' },
       { title: 'Due dates & your order', description: 'Set due dates, spot what is overdue at a glance and drag tasks into the order that suits you.' },
+      { title: 'Priorities & labels', description: 'Mark what matters most, sort tasks with your own colored labels and filter by either.' },
+      { title: 'Subtasks & repeats', description: 'Split a task into steps with a progress bar, and make tasks repeat every day, weekday, week, month or year.' },
+      { title: 'Progress & streaks', description: 'See how many tasks you complete each week and keep your streak of days in a row going.' },
       { title: 'Cloud Synced', description: 'Your tasks are safe and accessible from any device, anytime.' },
       { title: 'Secure', description: 'Sessions in secure cookies that renew themselves, accounts locked after repeated wrong passwords, and password recovery by email.' },
       { title: 'Your data, your call', description: 'Download everything stored about you, or delete your account and tasks whenever you want.' },
@@ -371,12 +374,28 @@ const en = {
         answer: 'Pending tasks are sorted by due date. Choose "My order" above the list to drag them into the order you want; it is saved in your account.'
       },
       {
+        question: 'How do I use priorities and labels?',
+        answer: 'Press the pencil on a task and choose a priority (low, medium or high) and its labels. Create, rename, recolor or delete labels with "Manage labels". Use "Filter" above your tasks to show only some priorities or labels.'
+      },
+      {
+        question: 'How do I add subtasks?',
+        answer: 'In the edit dialog, press "Add subtask" for each step. Drag them, or use Alt + arrow keys, to reorder them. On the card, open the progress bar to tick them off.'
+      },
+      {
+        question: 'How do I make a task repeat?',
+        answer: 'In the edit dialog, choose how often in "Repeat": every day, on weekdays, every week, month or year. When you complete it, it stays pending and moves to its next date, with its subtasks unticked; "Undo" puts it back.'
+      },
+      {
+        question: 'How is my streak counted?',
+        answer: 'Analytics counts the days in a row on which you completed at least one task, and shows how many you completed each week. Today does not break your streak until it is over.'
+      },
+      {
         question: 'How do I delete a task?',
         answer: 'Press the bin on the task. You have 5 seconds to press "Undo" in the message at the bottom to get it back.'
       },
       {
         question: 'How do I find a task?',
-        answer: 'Type in the search box above your tasks, or press "/" to jump to it. It matches titles and descriptions, ignoring accents and capitals. Press Escape to clear it.'
+        answer: 'Type in the search box above your tasks, or press "/" to jump to it. It matches titles, descriptions and subtasks, ignoring accents and capitals. Press Escape to clear it.'
       },
       {
         question: 'Can I install the app?',
@@ -400,7 +419,7 @@ const en = {
       },
       {
         question: 'How do I download or delete my data?',
-        answer: 'Open Profile from the account menu. "Download my data" saves your account and tasks as a JSON file; "Delete account" removes everything after asking for your password.'
+        answer: 'Open Profile from the account menu. "Download my data" saves your account, tasks, labels and completion history as a JSON file; "Delete account" removes everything after asking for your password.'
       },
       {
         question: 'Why does the app sometimes take a while to start?',
@@ -489,6 +508,9 @@ const es: Translations = {
       { title: '100 % gratis', description: 'Sin suscripciones ni anuncios. Gestiona tus tareas sin límites ni cuotas.' },
       { title: 'Rápido y sencillo', description: 'Interfaz limpia e intuitiva. Añade, edita o completa tareas en segundos.' },
       { title: 'Fechas y tu orden', description: 'Pon fechas límite, ve de un vistazo lo vencido y arrastra las tareas al orden que prefieras.' },
+      { title: 'Prioridades y etiquetas', description: 'Marca lo más importante, agrupa las tareas con tus propias etiquetas de colores y filtra por ellas.' },
+      { title: 'Subtareas y repeticiones', description: 'Divide una tarea en pasos con una barra de progreso y haz que se repita cada día, día laborable, semana, mes o año.' },
+      { title: 'Progreso y rachas', description: 'Mira cuántas tareas completas cada semana y mantén tu racha de días seguidos.' },
       { title: 'En la nube', description: 'Tus tareas están seguras y disponibles desde cualquier dispositivo.' },
       { title: 'Seguro', description: 'Sesiones en cookies seguras que se renuevan solas, bloqueo tras varias contraseñas incorrectas y recuperación de contraseña por correo.' },
       { title: 'Tus datos, tu decisión', description: 'Descarga todo lo que guardamos sobre ti o borra tu cuenta y tus tareas cuando quieras.' },
@@ -784,12 +806,28 @@ const es: Translations = {
         answer: 'Las tareas pendientes se ordenan por fecha límite. Elige "Mi orden" encima de la lista para arrastrarlas en el orden que quieras; se guarda en tu cuenta.'
       },
       {
+        question: '¿Cómo uso las prioridades y las etiquetas?',
+        answer: 'Pulsa el lápiz de una tarea y elige su prioridad (baja, media o alta) y sus etiquetas. Crea, renombra, cambia de color o borra etiquetas con "Gestionar etiquetas". Usa "Filtrar" encima de tus tareas para ver solo algunas prioridades o etiquetas.'
+      },
+      {
+        question: '¿Cómo añado subtareas?',
+        answer: 'En el diálogo de edición, pulsa "Añadir subtarea" para cada paso. Arrástralas, o usa Alt + flechas, para cambiar su orden. En la tarjeta, abre la barra de progreso para marcarlas.'
+      },
+      {
+        question: '¿Cómo hago que una tarea se repita?',
+        answer: 'En el diálogo de edición, elige la frecuencia en "Repetir": cada día, los días laborables, cada semana, mes o año. Al completarla sigue pendiente y pasa a su siguiente fecha, con las subtareas desmarcadas; "Deshacer" la devuelve.'
+      },
+      {
+        question: '¿Cómo se cuenta mi racha?',
+        answer: 'Estadísticas cuenta los días seguidos en los que completaste al menos una tarea y muestra cuántas completaste cada semana. Hoy no rompe tu racha hasta que termina.'
+      },
+      {
         question: '¿Cómo borro una tarea?',
         answer: 'Pulsa la papelera de la tarea. Tienes 5 segundos para pulsar "Deshacer" en el aviso de abajo y recuperarla.'
       },
       {
         question: '¿Cómo encuentro una tarea?',
-        answer: 'Escribe en el buscador que hay encima de tus tareas, o pulsa "/" para ir a él. Busca en títulos y descripciones, sin importar tildes ni mayúsculas. Pulsa Escape para borrarlo.'
+        answer: 'Escribe en el buscador que hay encima de tus tareas, o pulsa "/" para ir a él. Busca en títulos, descripciones y subtareas, sin importar tildes ni mayúsculas. Pulsa Escape para borrarlo.'
       },
       {
         question: '¿Puedo instalar la app?',
@@ -813,7 +851,7 @@ const es: Translations = {
       },
       {
         question: '¿Cómo descargo o borro mis datos?',
-        answer: 'Abre Perfil desde el menú de la cuenta. "Descargar mis datos" guarda tu cuenta y tus tareas en un archivo JSON; "Borrar cuenta" lo elimina todo tras pedirte la contraseña.'
+        answer: 'Abre Perfil desde el menú de la cuenta. "Descargar mis datos" guarda tu cuenta, tus tareas, tus etiquetas y tu historial de tareas completadas en un archivo JSON; "Borrar cuenta" lo elimina todo tras pedirte la contraseña.'
       },
       {
         question: '¿Por qué la app a veces tarda en arrancar?',
@@ -900,6 +938,9 @@ const pl: Translations = {
       { title: '100% za darmo', description: 'Bez subskrypcji i reklam. Zarządzaj zadaniami bez limitów i opłat.' },
       { title: 'Szybko i prosto', description: 'Przejrzysty i intuicyjny interfejs. Dodawaj, edytuj i kończ zadania w kilka sekund.' },
       { title: 'Terminy i własna kolejność', description: 'Ustawiaj terminy, od razu zobacz zaległe zadania i przeciągaj je w wygodnej kolejności.' },
+      { title: 'Priorytety i etykiety', description: 'Zaznacz to, co najważniejsze, porządkuj zadania własnymi kolorowymi etykietami i filtruj po nich.' },
+      { title: 'Podzadania i powtórki', description: 'Podziel zadanie na kroki z paskiem postępu i ustaw powtarzanie codziennie, w dni robocze, co tydzień, co miesiąc lub co rok.' },
+      { title: 'Postępy i serie', description: 'Zobacz, ile zadań kończysz w każdym tygodniu, i utrzymuj serię dni z rzędu.' },
       { title: 'W chmurze', description: 'Twoje zadania są bezpieczne i dostępne z każdego urządzenia.' },
       { title: 'Bezpiecznie', description: 'Sesje w bezpiecznych ciasteczkach, które same się odnawiają, blokada konta po kilku błędnych hasłach i odzyskiwanie hasła e-mailem.' },
       { title: 'Twoje dane, twoja decyzja', description: 'Pobierz wszystko, co o tobie przechowujemy, albo usuń konto i zadania, kiedy chcesz.' },
@@ -1195,12 +1236,28 @@ const pl: Translations = {
         answer: 'Zadania do zrobienia są sortowane według terminu. Wybierz "Mojej kolejności" nad listą, aby przeciągać je w dowolnej kolejności; zapisuje się ona na twoim koncie.'
       },
       {
+        question: 'Jak używać priorytetów i etykiet?',
+        answer: 'Naciśnij ołówek przy zadaniu i wybierz priorytet (niski, średni lub wysoki) oraz etykiety. Twórz, zmieniaj nazwę lub kolor albo usuwaj etykiety w "Zarządzaj etykietami". Użyj "Filtruj" nad zadaniami, aby pokazać tylko niektóre priorytety lub etykiety.'
+      },
+      {
+        question: 'Jak dodać podzadania?',
+        answer: 'W oknie edycji naciśnij "Dodaj podzadanie" dla każdego kroku. Przeciągaj je albo użyj Alt + strzałek, aby zmienić kolejność. Na karcie rozwiń pasek postępu, aby je odhaczać.'
+      },
+      {
+        question: 'Jak ustawić powtarzanie zadania?',
+        answer: 'W oknie edycji wybierz częstotliwość w "Powtarzaj": codziennie, w dni robocze, co tydzień, co miesiąc lub co rok. Po ukończeniu zadanie zostaje do zrobienia i przechodzi na kolejny termin, a podzadania są odznaczane; "Cofnij" je przywraca.'
+      },
+      {
+        question: 'Jak liczona jest moja seria?',
+        answer: 'Statystyki liczą kolejne dni, w których ukończono co najmniej jedno zadanie, i pokazują, ile ukończono w każdym tygodniu. Dzisiejszy dzień nie przerywa serii, dopóki się nie skończy.'
+      },
+      {
         question: 'Jak usunąć zadanie?',
         answer: 'Naciśnij kosz przy zadaniu. Masz 5 sekund, aby nacisnąć "Cofnij" w komunikacie na dole i je odzyskać.'
       },
       {
         question: 'Jak znaleźć zadanie?',
-        answer: 'Pisz w polu wyszukiwania nad zadaniami albo naciśnij "/", aby do niego przejść. Przeszukuje tytuły i opisy, bez względu na znaki diakrytyczne i wielkość liter. Escape czyści pole.'
+        answer: 'Pisz w polu wyszukiwania nad zadaniami albo naciśnij "/", aby do niego przejść. Przeszukuje tytuły, opisy i podzadania, bez względu na znaki diakrytyczne i wielkość liter. Escape czyści pole.'
       },
       {
         question: 'Czy mogę zainstalować aplikację?',
@@ -1224,7 +1281,7 @@ const pl: Translations = {
       },
       {
         question: 'Jak pobrać lub usunąć moje dane?',
-        answer: 'Otwórz Profil z menu konta. "Pobierz moje dane" zapisuje konto i zadania jako plik JSON; "Usuń konto" usuwa wszystko po podaniu hasła.'
+        answer: 'Otwórz Profil z menu konta. "Pobierz moje dane" zapisuje konto, zadania, etykiety i historię ukończonych zadań jako plik JSON; "Usuń konto" usuwa wszystko po podaniu hasła.'
       },
       {
         question: 'Dlaczego aplikacja czasem długo się uruchamia?',

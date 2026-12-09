@@ -74,7 +74,7 @@
   gap: 1.25rem;
 }
 
-// Wide screens: three columns, so the nine features make full rows (four would leave one alone)
+// Wide screens: three columns, so the twelve features make four full rows
 @media (min-width: 900px) {
   .feature-grid {
     grid-template-columns: repeat(3, 1fr);

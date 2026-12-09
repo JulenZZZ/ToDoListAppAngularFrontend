@@ -21,7 +21,7 @@ describe('LandingComponent', () => {
     const page = render();
 
     const cards = Array.from(page.querySelectorAll('.feature-card'));
-    expect(cards.length).toBe(9);
+    expect(cards.length).toBe(12);
     expect(cards.every(card => card.querySelector('mat-icon')?.textContent?.trim())).toBeTrue();
     expect(page.querySelector('a[href="/register"]')).not.toBeNull();
     expect(page.querySelector('a[href="/login"]')).not.toBeNull();
