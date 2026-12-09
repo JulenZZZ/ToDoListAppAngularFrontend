@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { environment } from '../../enviroments/enviroments.prod';
+import { CompletionStats } from '../models/stats';
 import { NewTask, Subtask, Task, TaskChanges } from '../models/task';
 
 @Injectable({
@@ -25,6 +26,11 @@ export class TaskService {
 
   updateTask(id: number, changes: TaskChanges): Observable<Task> {
     return this.http.put<Task>(`${this.apiUrl}/${id}`, changes);
+  }
+
+  /** Completions per week and streaks, counted on the user's calendar (`today` is "YYYY-MM-DD"). */
+  getStats(today: string): Observable<CompletionStats> {
+    return this.http.get<CompletionStats>(`${this.apiUrl}/stats`, { params: { today } });
   }
 
   /** Ticks or unticks one checklist item, without sending the whole task. */

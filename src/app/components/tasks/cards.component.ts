@@ -371,7 +371,7 @@ export class CardsComponent {
 
   private undoRecurring(before: Task): void {
     const { title, description, dueDate, subtasks } = before;
-    this.taskService.updateTask(before.id, { title, description, dueDate, completed: false, subtasks }).subscribe({
+    this.taskService.updateTask(before.id, { title, description, dueDate, completed: false, subtasks, undoCompletion: true }).subscribe({
       next: restored => this.replaceTask(restored),
       error: (error: unknown) => this.notify(this.i18n.t().errors.saveTask, error)
     });
@@ -396,7 +396,9 @@ export class CardsComponent {
     this.tasks.set(toCompleted ? [...source, ...target] : [...target, ...source]);
 
     const { title, description, dueDate } = task;
-    this.taskService.updateTask(task.id, { title, description, dueDate, completed: toCompleted }).subscribe({
+    // The user's date, so the statistics count the completion on their day
+    const today = toIsoDate(new Date())!;
+    this.taskService.updateTask(task.id, { title, description, dueDate, completed: toCompleted, today }).subscribe({
       next: updated => {
         this.tasks.update(tasks => tasks.map(t => (t.id === updated.id ? { ...updated, position: t.position } : t)));
         this.saveOrder(previous);

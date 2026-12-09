@@ -61,7 +61,8 @@ const en = {
     deleteLabel: 'Could not delete the label.',
     duplicateLabel: 'You already have a label with that name.',
     tooManyLabels: 'You have reached the limit of 50 labels.',
-    saveSubtask: 'Could not save the subtask.'
+    saveSubtask: 'Could not save the subtask.',
+    loadStats: 'Could not load your progress.'
   },
   landing: {
     heading: 'Your Free & Smart Task Manager',
@@ -337,7 +338,17 @@ const en = {
     dueToday: 'Due today',
     completion: 'Completion',
     completedTasks: 'Completed tasks',
-    done: (percent: string) => `${percent} of your tasks are done.`
+    done: (percent: string) => `${percent} of your tasks are done.`,
+    progress: 'History',
+    streak: 'Days in a row',
+    bestStreak: 'Best streak (days)',
+    thisWeek: 'This week',
+    allTime: 'Completed so far',
+    perWeek: 'Completed per week',
+    week: 'Week',
+    weekBar: (date: string, count: number) => `Week of ${date}: ${count} completed`,
+    noHistory: 'Complete a task to start your weekly chart and your streak.',
+    untracked: 'Tasks completed before this chart existed are not counted in it.'
   },
   help: {
     title: 'Help',
@@ -464,7 +475,8 @@ const es: Translations = {
     deleteLabel: 'No se ha podido borrar la etiqueta.',
     duplicateLabel: 'Ya tienes una etiqueta con ese nombre.',
     tooManyLabels: 'Has llegado al límite de 50 etiquetas.',
-    saveSubtask: 'No se ha podido guardar la subtarea.'
+    saveSubtask: 'No se ha podido guardar la subtarea.',
+    loadStats: 'No se ha podido cargar tu progreso.'
   },
   landing: {
     heading: 'Tu gestor de tareas gratuito e inteligente',
@@ -739,7 +751,17 @@ const es: Translations = {
     dueToday: 'Vencen hoy',
     completion: 'Progreso',
     completedTasks: 'Tareas completadas',
-    done: percent => `Has completado el ${percent} de tus tareas.`
+    done: percent => `Has completado el ${percent} de tus tareas.`,
+    progress: 'Historial',
+    streak: 'Días seguidos',
+    bestStreak: 'Mejor racha (días)',
+    thisWeek: 'Esta semana',
+    allTime: 'Completadas hasta ahora',
+    perWeek: 'Completadas por semana',
+    week: 'Semana',
+    weekBar: (date, count) => `Semana del ${date}: ${count} completadas`,
+    noHistory: 'Completa una tarea para empezar tu gráfico semanal y tu racha.',
+    untracked: 'Las tareas completadas antes de que existiera este gráfico no se cuentan en él.'
   },
   help: {
     title: 'Ayuda',
@@ -864,7 +886,8 @@ const pl: Translations = {
     deleteLabel: 'Nie udało się usunąć etykiety.',
     duplicateLabel: 'Masz już etykietę o tej nazwie.',
     tooManyLabels: 'Osiągnięto limit 50 etykiet.',
-    saveSubtask: 'Nie udało się zapisać podzadania.'
+    saveSubtask: 'Nie udało się zapisać podzadania.',
+    loadStats: 'Nie udało się wczytać postępów.'
   },
   landing: {
     heading: 'Twój darmowy i inteligentny menedżer zadań',
@@ -1139,7 +1162,17 @@ const pl: Translations = {
     dueToday: 'Termin dziś',
     completion: 'Postęp',
     completedTasks: 'Ukończone zadania',
-    done: percent => `Ukończono ${percent} twoich zadań.`
+    done: percent => `Ukończono ${percent} twoich zadań.`,
+    progress: 'Historia',
+    streak: 'Dni z rzędu',
+    bestStreak: 'Najlepsza seria (dni)',
+    thisWeek: 'W tym tygodniu',
+    allTime: 'Ukończone do tej pory',
+    perWeek: 'Ukończone w tygodniu',
+    week: 'Tydzień',
+    weekBar: (date, count) => `Tydzień od ${date}: ukończono ${count}`,
+    noHistory: 'Ukończ zadanie, aby rozpocząć wykres tygodniowy i serię.',
+    untracked: 'Zadania ukończone przed pojawieniem się tego wykresu nie są w nim liczone.'
   },
   help: {
     title: 'Pomoc',

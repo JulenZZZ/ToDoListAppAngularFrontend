@@ -18,6 +18,9 @@ import { typeInto } from '../../testing/utils/test-bed-helpers';
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { CardsComponent, SORT_MODE_KEY } from './cards.component';
 
+// The user's date sent with a completion, so the statistics count it on their day
+const isoDate = jasmine.stringMatching(/^\d{4}-\d{2}-\d{2}$/);
+
 describe('CardsComponent', () => {
   let tasks: jasmine.SpyObj<TaskService>;
   let snackBar: { open: jasmine.Spy };
@@ -223,7 +226,7 @@ describe('CardsComponent', () => {
       dropTask('Buy milk', 'pending-list', 'completed-list', 0, 0);
 
       expect(tasks.updateTask).toHaveBeenCalledOnceWith(1, {
-        title: 'Buy milk', description: 'Semi-skimmed', dueDate: null, completed: true
+        title: 'Buy milk', description: 'Semi-skimmed', dueDate: null, completed: true, today: isoDate
       });
       const completedTitles = Array.from(page().querySelectorAll('#completed-list mat-card-title')).map(e => e.textContent?.trim());
       expect(completedTitles).toEqual(['Buy milk', 'Pay rent']);
@@ -247,7 +250,7 @@ describe('CardsComponent', () => {
       fixture.detectChanges();
 
       expect(tasks.updateTask).toHaveBeenCalledOnceWith(1, {
-        title: 'Buy milk', description: 'Semi-skimmed', dueDate: null, completed: true
+        title: 'Buy milk', description: 'Semi-skimmed', dueDate: null, completed: true, today: isoDate
       });
       const completedTitles = Array.from(page().querySelectorAll('#completed-list mat-card-title')).map(e => e.textContent?.trim());
       expect(completedTitles[0]).toBe('Buy milk');
@@ -457,7 +460,8 @@ describe('CardsComponent', () => {
         description: 'Semi-skimmed',
         dueDate: '2026-12-05',
         completed: false,
-        subtasks: [{ id: 4, title: 'Balcony', completed: true }]
+        subtasks: [{ id: 4, title: 'Balcony', completed: true }],
+        undoCompletion: true
       });
     });
   });

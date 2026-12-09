@@ -40,4 +40,9 @@ export type NewTask = Pick<Task, 'title' | 'description' | 'dueDate'> &
  * `today` is the user's date ("YYYY-MM-DD"), from which a completed recurring task moves on.
  */
 export type TaskChanges = Pick<Task, 'title' | 'description' | 'completed' | 'dueDate'> &
-  Partial<Pick<Task, 'priority' | 'labelIds' | 'recurrence'>> & { subtasks?: SubtaskInput[]; today?: string };
+  Partial<Pick<Task, 'priority' | 'labelIds' | 'recurrence'>> & {
+    subtasks?: SubtaskInput[];
+    today?: string;
+    /** Takes back the task's last completion, as Undo does after completing a recurring task. */
+    undoCompletion?: boolean;
+  };
