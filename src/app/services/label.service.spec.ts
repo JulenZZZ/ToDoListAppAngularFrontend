@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -17,7 +17,7 @@ describe('LabelService', () => {
   beforeEach(() => {
     user.set({ isDemo: false });
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: AuthService, useValue: { user } }]
+      providers: [provideHttpClient(withXhr()), provideHttpClientTesting(), { provide: AuthService, useValue: { user } }]
     });
     service = TestBed.inject(LabelService);
     http = TestBed.inject(HttpTestingController);

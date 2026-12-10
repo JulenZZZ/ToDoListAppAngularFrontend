@@ -24,8 +24,8 @@ import { errorMessage, tooManyMessage } from '../../../shared/http-error';
       height: 48px;
       padding: 0 1.75rem;
       font-size: 1rem;
-      --mdc-outlined-button-label-text-color: #fff;
-      --mdc-outlined-button-outline-color: rgba(255, 255, 255, 0.8);
+      --mat-button-outlined-label-text-color: #fff;
+      --mat-button-outlined-outline-color: rgba(255, 255, 255, 0.8);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush

@@ -167,12 +167,12 @@ mat-icon {
 
 /* Chips inside a mat-chip-listbox keep the label's tint, stronger when selected */
 .mat-mdc-chip.label-option {
-  --mdc-chip-elevated-container-color: color-mix(in srgb, var(--label-color) 14%, transparent);
-  --mdc-chip-elevated-selected-container-color: color-mix(in srgb, var(--label-color) 38%, transparent);
+  --mat-chip-elevated-container-color: color-mix(in srgb, var(--label-color) 14%, transparent);
+  --mat-chip-elevated-selected-container-color: color-mix(in srgb, var(--label-color) 38%, transparent);
 }
 
 /* Material paints chip avatars with its own icon color; keep the priority's */
 .mat-mdc-standard-chip:is(.priority-1, .priority-2, .priority-3) {
-  --mdc-chip-with-icon-icon-color: var(--priority-color);
-  --mdc-chip-with-icon-selected-icon-color: var(--priority-color);
+  --mat-chip-with-icon-icon-color: var(--priority-color);
+  --mat-chip-with-icon-selected-icon-color: var(--priority-color);
 }

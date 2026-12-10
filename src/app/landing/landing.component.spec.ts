@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
@@ -8,7 +8,7 @@ describe('LandingComponent', () => {
   function render(): HTMLElement {
     TestBed.configureTestingModule({
       imports: [LandingComponent],
-      providers: [provideRouter([]), provideHttpClient(), provideNoopAnimations()]
+      providers: [provideRouter([]), provideHttpClient(withXhr()), provideNoopAnimations()]
     });
     const fixture = TestBed.createComponent(LandingComponent);
     fixture.detectChanges();
